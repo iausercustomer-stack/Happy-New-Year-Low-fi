@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sunrise 2027 — Tactile Scroll-Driven New Year Keepsake</title>
+
+    <!-- Exact CDN Libraries -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+    <!-- Expressive Editorial & Handwritten Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <script>
+        tailwind.config =
+        {
+            theme:
+            {
+                extend:
+                {
+                    fontFamily:
+                    {
+                        display: ['"Fraunces"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+                        hand: ['"Caveat"', 'cursive']
+                    },
+                    colors:
+                    {
+                        paper: '#FFF9F0',
+                        apricot: '#FFE8D6',
+                        butter: '#FFE082',
+                        sage: '#DCEAD9',
+                        coral: '#E76F51',
+                        cobalt: '#2646D1',
+                        ink: '#1F1A17'
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root
+        {
+            --paper: #fff9f0;
+            --ink: #1f1a17;
+            --coral: #e76f51;
+            --cobalt: #2646d1;
+            --butter: #ffe082;
+            --sage: #dcead9;
+        }
+
+        html, body
+        {
+            background-color: var(--paper);
+            color: var(--ink);
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: clip;
+        }
+
+        .paper-grain
+        {
+            background-image: radial-gradient(rgba(31, 26, 23, 0.055) 1px, transparent 0);
+            background-size: 18px 18px;
+        }
+
+        .card-tactile
+        {
+            border: 2px solid #1f1a17;
+            box-shadow: 6px 6px 0px #1f1a17;
+        }
+
+        .card-tactile-sm
+        {
+            border: 2px solid #1f1a17;
+            box-shadow: 3px 3px 0px #1f1a17;
+        }
+
+        .airmail-border
+        {
+            background: repeating-linear-gradient(
+                -45deg,
+                #e76f51 0px,
+                #e76f51 12px,
+                #fff9f0 12px,
+                #fff9f0 22px,
+                #2646d1 22px,
+                #2646d1 34px,
+                #fff9f0 34px,
+                #fff9f0 44px
+            );
+        }
+
+        /* Shorter, Punchier Sticky Scrollytelling Tracks */
+        .scroll-track
+        {
+            position: relative;
+            width: 100%;
+        }
+
+        .sticky-stage
+        {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stage-3d
+        {
+            perspective: 1400px;
+        }
+
+        .calendar-tear-sheet
+        {
+            transform-origin: top center;
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+        }
+
+        .origami-flap
+        {
+            transform-origin: top center;
+            will-change: transform;
+            transform-style: preserve-3d;
+        }
+
+        .origami-letter-body
+        {
+            transform-origin: top center;
+            will-change: transform, opacity;
+        }
+
+        /* Filmstrip Sprocket Holes */
+        .filmstrip-holes
+        {
+            background-image: radial-gradient(circle, #1f1a17 5px, transparent 5.5px);
+            background-size: 32px 18px;
+            background-repeat: repeat-x;
+            background-position: center;
+        }
+
+        /* Washi Tape Strips on Polaroids */
+        .washi-tape
+        {
+            position: absolute;
+            width: 78px;
+            height: 22px;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-3deg);
+            opacity: 0.88;
+            border: 1px solid rgba(31, 26, 23, 0.25);
+            box-shadow: 0 2px 4px rgba(31, 26, 23, 0.12);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .washi-coral
+        {
+            background: repeating-linear-gradient(45deg, rgba(231, 111, 81, 0.78) 0 7px, rgba(255, 249, 240, 0.85) 7px 14px);
+        }
+
+        .washi-cobalt
+        {
+            background: repeating-linear-gradient(-45deg, rgba(38, 70, 209, 0.72) 0 6px, rgba(255, 224, 130, 0.85) 6px 12px);
+        }
+
+        .washi-sage
+        {
+            background: radial-gradient(rgba(31, 26, 23, 0.22) 2px, transparent 2px), rgba(185, 220, 185, 0.88);
+            background-size: 10px 10px;
+        }
+
+        .washi-butter
+        {
+            background: repeating-linear-gradient(90deg, rgba(255, 224, 130, 0.9) 0 8px, rgba(231, 111, 81, 0.55) 8px 16px);
+        }
+
+        /* Filmstrip Center Focus & Stamp Slam */
+        .js-reel-card
+        {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, filter 0.35s ease;
+        }
+
+        .js-reel-card.is-centered
+        {
+            box-shadow: 10px 10px 0px #1f1a17;
+            z-index: 15;
+        }
+
+        .js-slam-stamp
+        {
+            transform: scale(1.65) rotate(-14deg);
+            opacity: 0;
+            transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+        }
+
+        .js-reel-card.is-centered .js-slam-stamp
+        {
+            transform: scale(1) rotate(-4deg);
+            opacity: 0.92;
+        }
+
+        /* Rubber Stamp Visual */
+        .ink-stamp
+        {
+            border: 3px solid currentColor;
+            border-radius: 10px;
+            padding: 4px 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            opacity: 0.9;
+            mix-blend-mode: multiply;
+        }
+
+        /* Paper Shredder Animation */
+        @keyframes feedIntoSlot
+        {
+            0%
+            {
+                transform: translateY(0px);
+                opacity: 1;
+            }
+            100%
+            {
+                transform: translateY(68px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes shredStripFall
+        {
+            0%
+            {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 1;
+            }
+            100%
+            {
+                transform: translateY(145px) rotate(var(--rot, 12deg));
+                opacity: 0;
+            }
+        }
+
+        .animate-feed-slip
+        {
+            animation: feedIntoSlot 0.72s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+        }
+
+        .shred-strip
+        {
+            animation: shredStripFall 1.15s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+        }
+
+        /* Scratch-Off Ticket Canvas */
+        #scratchCanvas
+        {
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        /* Right-Edge Mobile/Desktop Thumb Scrubber */
+        #thumbScrubberTrack
+        {
+            touch-action: none;
+        }
+
+        /* Toast Transition */
+        #toastBanner
+        {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-butter selection:text-ink">
+
+    <!-- Top Continuous Scroll Progress Bar -->
+    <div class="fixed top-0 inset-x-0 h-1.5 z-50 bg-ink/10">
+        <div id="scrollProgressBar" class="h-full w-0 bg-gradient-to-r from-coral via-butter to-cobalt"></div>
+    </div>
+
+    <!-- Floating Sunlit Pill Navigation -->
+    <header class="fixed top-3 inset-x-0 z-40 px-3 sm:px-5 pointer-events-none">
+        <nav class="max-w-5xl mx-auto bg-paper/92 backdrop-blur-md rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between card-tactile-sm pointer-events-auto">
+            <a href="#chapterTear" class="flex items-center gap-2 group">
+                <span id="navSunIcon" class="w-8 h-8 rounded-full bg-butter border-2 border-ink flex items-center justify-center text-ink">
+                    <i data-lucide="sun" class="w-4 h-4"></i>
+                </span>
+                <span class="font-display font-bold text-base sm:text-lg tracking-tight text-ink">
+                    Sunrise 2027
+                </span>
+            </a>
+
+            <!-- Chapter Jump Links (Desktop) -->
+            <div class="hidden lg:flex items-center gap-1 text-xs font-semibold">
+                <a href="#chapterTear" data-chapter="0" class="js-nav-pill px-2.5 py-1.5 rounded-full transition hover:bg-butter/60">1. Tear</a>
+                <a href="#chapterShredder" data-chapter="1" class="js-nav-pill px-2.5 py-1.5 rounded-full transition hover:bg-butter/60">2. Shred</a>
+                <a href="#chapterReel" data-chapter="2" class="js-nav-pill px-2.5 py-1.5 rounded-full transition hover:bg-butter/60">3. Filmstrip</a>
+                <a href="#chapterOrigami" data-chapter="3" class="js-nav-pill px-2.5 py-1.5 rounded-full transition hover:bg-butter/60">4. Origami</a>
+                <a href="#chapterWheel" data-chapter="4" class="js-nav-pill px-2.5 py-1.5 rounded-full transition hover:bg-butter/60">5. Foil &amp; Wheel</a>
+                <a href="#chapterPostcard" data-chapter="5" class="js-nav-pill px-2.5 py-1.5 rounded-full transition hover:bg-butter/60">6. Postcard</a>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button
+                    id="autoScrollBtn"
+                    type="button"
+                    title="Auto-play scroll story"
+                    class="px-2.5 sm:px-3 py-1.5 rounded-full bg-sage border-2 border-ink text-ink text-xs font-semibold hover:bg-butter transition flex items-center gap-1.5"
+                >
+                    <i id="autoScrollIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span id="autoScrollLabel" class="hidden sm:inline">Auto-Scroll</span>
+                </button>
+
+                <button
+                    id="soundToggleBtn"
+                    type="button"
+                    aria-label="Toggle synced micro-foley audio"
+                    title="Toggle micro-foley audio"
+                    class="w-8 h-8 rounded-full bg-paper border-2 border-ink flex items-center justify-center text-ink hover:bg-butter transition"
+                >
+                    <i id="soundIconOn" data-lucide="volume-2" class="w-3.5 h-3.5 hidden"></i>
+                    <i id="soundIconOff" data-lucide="volume-x" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <button
+                    id="openPersonalizeBtn"
+                    type="button"
+                    class="px-3 py-1.5 rounded-full bg-coral text-paper border-2 border-ink text-xs font-semibold hover:brightness-105 active:translate-y-0.5 transition flex items-center gap-1"
+                >
+                    <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+                    <span>Personalize</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- RIGHT-EDGE MOBILE & DESKTOP THUMB SCRUBBER -->
+    <aside
+        aria-label="Chapter thumb scrubber"
+        class="fixed right-2 sm:right-4 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-1 select-none"
+    >
+        <div
+            id="thumbScrubberTrack"
+            class="relative w-7 sm:w-8 h-48 sm:h-56 rounded-full bg-paper/90 backdrop-blur-md border-2 border-ink shadow-[3px_3px_0px_#1F1A17] flex flex-col items-center justify-between py-3 cursor-ns-resize"
+        >
+            <span class="w-1.5 h-1.5 rounded-full bg-ink/30"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink/30"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink/30"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink/30"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink/30"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-ink/30"></span>
+
+            <!-- Draggable Sun-Dot Thumb -->
+            <div
+                id="thumbScrubberHandle"
+                class="absolute left-1/2 -translate-x-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-coral border-2 border-ink shadow-sm flex items-center justify-center pointer-events-none"
+                style="top: 8px;"
+            >
+                <span class="w-1.5 h-1.5 rounded-full bg-butter"></span>
+            </div>
+        </div>
+        <span id="scrubberPctBadge" class="text-[9px] font-black bg-ink text-butter px-1.5 py-0.5 rounded-full">0%</span>
+    </aside>
+
+    <!-- FLOATING SCROLL-REACTIVE VINYL MINI-PLAYER (BOTTOM-LEFT) -->
+    <div class="fixed bottom-4 left-3 sm:left-5 z-40">
+        <div class="bg-paper/95 backdrop-blur-md rounded-full pl-2 pr-3.5 py-1.5 card-tactile-sm flex items-center gap-2.5">
+            <button
+                id="vinylPlayBtn"
+                type="button"
+                aria-label="Play or pause sunlit lo-fi vinyl"
+                class="relative w-10 h-10 rounded-full shrink-0 cursor-pointer group"
+                title="Click to spin warm lo-fi chords"
+            >
+                <svg id="vinylDiscSvg" viewBox="0 0 60 60" class="w-full h-full will-change-transform">
+                    <circle cx="30" cy="30" r="28" fill="#1F1A17" />
+                    <circle cx="30" cy="30" r="22" fill="none" stroke="#3D3631" stroke-width="1" />
+                    <circle cx="30" cy="30" r="17" fill="none" stroke="#3D3631" stroke-width="1" />
+                    <circle cx="30" cy="30" r="11" fill="#E76F51" />
+                    <circle cx="30" cy="30" r="3" fill="#FFF9F0" />
+                    <line x1="30" y1="6" x2="30" y2="14" stroke="#FFE082" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </button>
+
+            <div class="leading-tight pr-1">
+                <p class="text-[10px] font-black uppercase tracking-wider text-coral flex items-center gap-1">
+                    <span id="vinylStatusDot" class="w-1.5 h-1.5 rounded-full bg-ink/30"></span>
+                    <span id="vinylStatusText">Lo-Fi Vinyl</span>
+                </p>
+                <p id="vinylRpmLabel" class="text-[11px] font-bold text-ink">Tap disc &bull; Scroll-Reactive</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         CHAPTER 1: THE 2026 -> 2027 WALL CALENDAR TEAR & SUNRISE (SHORTER 165vh)
+         ====================================================================== -->
+    <section id="chapterTear" class="scroll-track" style="height: 165vh;">
+        <div class="sticky-stage bg-paper">
+            <!-- Parallax Risograph Paper-Cut Sunrise Artwork -->
+            <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                <img
+                    id="sunriseBackdrop"
+                    src="assets/sunrise-backdrop.png"
+                    alt="Sunlit paper-cut sunrise hills with coral poppies and golden beams"
+                    class="w-full h-full object-cover object-bottom opacity-85 will-change-transform"
+                />
+                <div class="absolute inset-0 bg-gradient-to-b from-paper/80 via-paper/35 to-paper/20"></div>
+            </div>
+
+            <!-- Floating Parallax Geometric Shapes -->
+            <div class="absolute inset-0 pointer-events-none overflow-hidden">
+                <div data-speed="-120" class="js-parallax-shape absolute top-24 left-[10%] w-6 h-6 rounded-full bg-cobalt/80 border-2 border-ink"></div>
+                <div data-speed="-170" class="js-parallax-shape absolute top-36 right-[14%] w-7 h-7 rotate-12 bg-coral/90 border-2 border-ink"></div>
+                <div data-speed="-95" class="js-parallax-shape absolute bottom-28 left-[16%] w-5 h-5 rotate-45 bg-butter border-2 border-ink"></div>
+                <div data-speed="-150" class="js-parallax-shape absolute bottom-24 right-[15%] w-8 h-4 rounded-full bg-sage border-2 border-ink"></div>
+            </div>
+
+            <!-- Foreground Stage Content -->
+            <div class="relative z-10 w-full max-w-2xl mx-auto px-4 pt-12 flex flex-col items-center text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-paper/95 border-2 border-ink text-xs font-bold uppercase tracking-widest mb-4 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-coral animate-ping"></span>
+                    <span id="tearHintText">Scroll down to tear off 2026</span>
+                </div>
+
+                <!-- 3D Wall Tear-Off Calendar -->
+                <div class="stage-3d relative w-full max-w-sm sm:max-w-md mx-auto">
+                    <div class="relative z-30 h-9 bg-ink rounded-t-2xl flex items-center justify-around px-10 border-x-2 border-t-2 border-ink">
+                        <span class="w-4 h-7 -mt-4 rounded-full bg-butter border-2 border-ink"></span>
+                        <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-butter">Edition No. 27</span>
+                        <span class="w-4 h-7 -mt-4 rounded-full bg-butter border-2 border-ink"></span>
+                    </div>
+
+                    <div class="relative h-[330px] sm:h-[360px] w-full">
+                        <!-- UNDERNEATH PAGE: JANUARY 1, 2027 -->
+                        <div
+                            id="calendarPage2027"
+                            class="absolute inset-0 bg-paper rounded-b-2xl card-tactile p-6 sm:p-8 flex flex-col justify-between paper-grain"
+                        >
+                            <div class="flex items-center justify-between border-b-2 border-dashed border-ink/20 pb-3">
+                                <span class="text-xs font-bold uppercase tracking-widest text-cobalt">Friday &bull; Jan 01</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-butter border border-ink text-[11px] font-bold">FRESH START</span>
+                            </div>
+
+                            <div class="my-auto py-2">
+                                <p class="font-hand text-2xl sm:text-3xl text-coral font-bold mb-1">
+                                    Happy New Year, <span class="js-friend-name">My Best Friend</span>!
+                                </p>
+                                <div class="font-display text-7xl sm:text-8xl font-black text-ink tracking-tight leading-none">
+                                    2027
+                                </div>
+                                <p id="heroTaglineDisplay" class="text-xs sm:text-sm text-ink/80 mt-3 max-w-xs mx-auto leading-relaxed font-medium">
+                                    Here is to sunlit mornings, chaotic laughs, and our boldest chapter yet.
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t-2 border-ink/10 flex items-center justify-between text-xs font-bold text-ink">
+                                <span class="text-coral uppercase tracking-wider">2027 Countdown</span>
+                                <span id="liveCountdownMini" class="font-mono bg-apricot px-2.5 py-1 rounded-lg border border-ink/40">02d 03h 24m 00s</span>
+                            </div>
+                        </div>
+
+                        <!-- TOP PEELING PAGE: DECEMBER 31, 2026 -->
+                        <div
+                            id="calendarPage2026"
+                            class="calendar-tear-sheet absolute inset-0 z-20 bg-apricot rounded-b-2xl card-tactile p-6 sm:p-8 flex flex-col justify-between"
+                        >
+                            <div class="flex items-center justify-between border-b-2 border-dashed border-ink/25 pb-3">
+                                <span class="text-xs font-bold uppercase tracking-widest text-ink/70">Thursday &bull; Dec 31</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-coral text-paper border border-ink text-[11px] font-bold">LAST PAGE</span>
+                            </div>
+
+                            <div class="my-auto">
+                                <p class="text-xs uppercase tracking-[0.22em] font-bold text-ink/60 mb-1">Closing Chapter</p>
+                                <div class="font-display text-7xl sm:text-8xl font-black text-ink/90 tracking-tight leading-none">
+                                    2026
+                                </div>
+                                <p class="font-hand text-2xl text-cobalt font-bold mt-3">
+                                    Thanks for every single memory!
+                                </p>
+                            </div>
+
+                            <div class="flex items-center justify-center gap-2 text-xs font-bold text-ink/75 pt-2">
+                                <i data-lucide="arrow-down" class="w-4 h-4 animate-bounce text-coral"></i>
+                                <span>Scroll or drag the right thumb scrubber</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER 2: TACTILE "LEAVE BEHIND IN 2026" PAPER SHREDDER
+         ====================================================================== -->
+    <section id="chapterShredder" class="relative py-20 sm:py-24 px-4 bg-sage/65 border-y-2 border-ink paper-grain">
+        <div class="max-w-3xl mx-auto text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-paper border-2 border-ink text-[11px] font-bold uppercase tracking-widest mb-2">
+                Chapter 02 &bull; Cathartic Reset
+            </span>
+            <h2 class="font-display text-3xl sm:text-5xl font-black text-ink mb-2">
+                Leave It Behind in 2026
+            </h2>
+            <p class="text-sm sm:text-base text-ink/75 max-w-lg mx-auto mb-8">
+                Type any bad habit, stress, or awkward 2026 plot twist and feed it into the retro shredder before stepping into 2027.
+            </p>
+
+            <!-- Retro Desktop Paper Shredder Machine -->
+            <div class="max-w-md mx-auto relative">
+                <!-- Memo Slip Preview Feeding Into Slot -->
+                <div class="relative h-24 flex items-end justify-center overflow-hidden z-10 -mb-2">
+                    <div
+                        id="shredderMemoSlip"
+                        class="w-64 sm:w-72 bg-paper border-2 border-ink rounded-t-xl px-4 py-3 shadow-sm text-left"
+                    >
+                        <p class="text-[9px] font-black uppercase tracking-widest text-coral mb-0.5">2026 Discard Slip</p>
+                        <p id="shredderSlipText" class="font-hand text-xl font-bold text-ink truncate">
+                            3 AM overthinking &amp; burnout
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Shredder Top Body & Slot -->
+                <div class="relative z-20 bg-butter rounded-3xl p-5 sm:p-6 card-tactile">
+                    <!-- Dark Paper Slot -->
+                    <div class="h-3.5 w-full bg-ink rounded-full mb-4 shadow-inner flex items-center justify-center">
+                        <div class="w-4/5 h-1 bg-coral/60 rounded-full"></div>
+                    </div>
+
+                    <form id="shredderForm" class="flex flex-col sm:flex-row gap-2.5 mb-3.5">
+                        <input
+                            id="shredInput"
+                            type="text"
+                            maxlength="52"
+                            placeholder="What are we leaving in 2026?"
+                            class="flex-1 rounded-full bg-paper border-2 border-ink px-4 py-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-coral"
+                        />
+                        <button
+                            id="shredSubmitBtn"
+                            type="submit"
+                            class="px-5 py-2.5 rounded-full bg-coral text-paper border-2 border-ink text-sm font-black hover:brightness-105 active:translate-y-0.5 transition flex items-center justify-center gap-1.5 shrink-0"
+                        >
+                            <i data-lucide="scissors" class="w-4 h-4"></i>
+                            <span>Shred It!</span>
+                        </button>
+                    </form>
+
+                    <!-- Quick Stress Chips -->
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 mb-3">
+                        <button type="button" class="js-shred-chip px-2.5 py-1 rounded-full bg-paper border border-ink text-[11px] font-bold hover:bg-apricot transition">
+                            Overthinking
+                        </button>
+                        <button type="button" class="js-shred-chip px-2.5 py-1 rounded-full bg-paper border border-ink text-[11px] font-bold hover:bg-apricot transition">
+                            Doomscrolling
+                        </button>
+                        <button type="button" class="js-shred-chip px-2.5 py-1 rounded-full bg-paper border border-ink text-[11px] font-bold hover:bg-apricot transition">
+                            Bad sleep schedule
+                        </button>
+                        <button type="button" class="js-shred-chip px-2.5 py-1 rounded-full bg-paper border border-ink text-[11px] font-bold hover:bg-apricot transition">
+                            Self-doubt
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs font-bold text-ink/75 pt-2 border-t-2 border-dashed border-ink/20">
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border border-ink"></span>
+                            READY TO SHRED
+                        </span>
+                        <span id="shredCountBadge" class="px-2.5 py-0.5 rounded-full bg-ink text-butter font-mono text-[11px]">
+                            0 Shredded
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Shredded Paper Strips Bin (Falling Confetti Strips) -->
+                <div
+                    id="shredderBin"
+                    class="relative h-32 mx-6 -mt-3 pt-4 bg-paper/75 border-x-2 border-b-2 border-ink rounded-b-3xl overflow-hidden flex justify-center gap-1.5 pointer-events-none"
+                >
+                    <p id="shredBinEmptyHint" class="self-center text-xs font-bold uppercase tracking-widest text-ink/35">
+                        Shredded 2026 strips fall here
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER 3: CUSTOM PHOTO & WASHI-TAPE FILMSTRIP (SHORTER 185vh)
+         ====================================================================== -->
+    <section id="chapterReel" class="scroll-track bg-[#FFF4E0]" style="height: 185vh;">
+        <div class="sticky-stage flex-col justify-between py-16 sm:py-20 paper-grain">
+            <!-- Giant Reverse-Parallax Background Typography -->
+            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 pointer-events-none overflow-hidden select-none opacity-[0.06]">
+                <div id="reelBgText" class="font-display font-black text-[18vw] leading-none whitespace-nowrap text-ink will-change-transform">
+                    2026 REWIND &bull; CORE MEMORIES &bull; 2027 READY &bull;
+                </div>
+            </div>
+
+            <!-- Section Header + Upload Friend Photo Control -->
+            <div class="relative z-10 text-center px-4 flex flex-col items-center">
+                <span class="inline-block px-3 py-1 rounded-full bg-cobalt text-paper text-[11px] font-bold uppercase tracking-widest border-2 border-ink mb-2">
+                    Chapter 03 &bull; Washi-Tape Filmstrip
+                </span>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <h2 class="font-display text-2xl sm:text-4xl font-black text-ink tracking-tight">
+                        Our 2026 Highlight Roll
+                    </h2>
+                    <label
+                        for="customPhotoInput"
+                        class="cursor-pointer px-3.5 py-1.5 rounded-full bg-butter hover:bg-coral hover:text-paper border-2 border-ink text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+                    >
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                        <span>Upload Friend Photo</span>
+                    </label>
+                    <input id="customPhotoInput" type="file" accept="image/*" class="hidden" />
+                </div>
+            </div>
+
+            <!-- Horizontal Sliding 35mm Filmstrip Track -->
+            <div class="relative z-10 w-full overflow-hidden py-5">
+                <div class="h-5 w-full bg-butter/80 border-y-2 border-ink filmstrip-holes mb-6"></div>
+
+                <div id="filmstripTrack" class="flex items-center gap-7 sm:gap-10 px-[12vw] will-change-transform">
+                    <!-- Frame 1: Custom Photo / Sunlit Cafe Polaroid with Washi Tape -->
+                    <article data-base-rot="-2" class="js-reel-card relative shrink-0 w-[285px] sm:w-[335px] bg-paper rounded-2xl p-4 card-tactile">
+                        <div class="washi-tape washi-coral"></div>
+                        <div class="relative rounded-xl overflow-hidden border-2 border-ink aspect-[4/3] mb-3">
+                            <img
+                                id="customPolaroidImg"
+                                src="assets/cafe-polaroid.png"
+                                alt="Friendship Polaroid memory"
+                                class="w-full h-full object-cover"
+                            />
+                            <span class="js-slam-stamp absolute bottom-2.5 right-2.5 ink-stamp bg-paper/95 text-[10px] text-coral border-coral">
+                                BEST HANGOUTS
+                            </span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-ink mb-1">Coffee &amp; Unfiltered Talks</h3>
+                        <p class="text-xs sm:text-sm text-ink/75 leading-relaxed">
+                            Turning 20-minute catchups into 3-hour therapy sessions and laughing until our ribs hurt.
+                        </p>
+                    </article>
+
+                    <!-- Frame 2: Coral Risograph Card -->
+                    <article data-base-rot="2" class="js-reel-card relative shrink-0 w-[285px] sm:w-[335px] bg-coral text-paper rounded-2xl p-6 card-tactile flex flex-col justify-between min-h-[325px]">
+                        <div class="washi-tape washi-cobalt"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-full bg-paper text-ink border-2 border-ink text-[10px] font-black uppercase tracking-wider">
+                                Frame 02
+                            </span>
+                            <i data-lucide="zap" class="w-6 h-6 text-butter"></i>
+                        </div>
+                        <div>
+                            <p class="font-hand text-2xl text-butter font-bold mb-1">Zero Hesitation</p>
+                            <h3 class="font-display text-2xl sm:text-3xl font-black leading-tight mb-2.5">
+                                Showing Up When It Counted
+                            </h3>
+                            <p class="text-sm text-paper/95 leading-relaxed">
+                                Anyone can show up for the party. Thank you for showing up during the chaotic deadlines and quiet tough weeks too.
+                            </p>
+                        </div>
+                        <div class="js-slam-stamp inline-block self-start ink-stamp text-xs text-butter border-butter">
+                            10/10 REAL ONE
+                        </div>
+                    </article>
+
+                    <!-- Frame 3: Sage Botanical Card -->
+                    <article data-base-rot="-1.5" class="js-reel-card relative shrink-0 w-[285px] sm:w-[335px] bg-sage text-ink rounded-2xl p-6 card-tactile flex flex-col justify-between min-h-[325px]">
+                        <div class="washi-tape washi-butter"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-full bg-paper border-2 border-ink text-[10px] font-black uppercase tracking-wider">
+                                Frame 03
+                            </span>
+                            <i data-lucide="sprout" class="w-6 h-6 text-cobalt"></i>
+                        </div>
+                        <div>
+                            <p class="font-hand text-2xl text-cobalt font-bold mb-1">Main Character Arc</p>
+                            <h3 class="font-display text-2xl sm:text-3xl font-black leading-tight mb-2.5">
+                                Watching You Level Up
+                            </h3>
+                            <p class="text-sm text-ink/80 leading-relaxed">
+                                You handled every plot twist 2026 threw at you with ridiculous grit and humor. Seriously proud of who you're becoming.
+                            </p>
+                        </div>
+                        <div class="js-slam-stamp inline-block self-start ink-stamp text-xs text-cobalt border-cobalt">
+                            GROWTH CERTIFIED
+                        </div>
+                    </article>
+
+                    <!-- Frame 4: Buttercup Sunshine Card -->
+                    <article data-base-rot="2" class="js-reel-card relative shrink-0 w-[285px] sm:w-[335px] bg-butter text-ink rounded-2xl p-6 card-tactile flex flex-col justify-between min-h-[325px]">
+                        <div class="washi-tape washi-sage"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-full bg-paper border-2 border-ink text-[10px] font-black uppercase tracking-wider">
+                                Frame 04
+                            </span>
+                            <i data-lucide="laugh" class="w-6 h-6 text-coral"></i>
+                        </div>
+                        <div>
+                            <p class="font-hand text-2xl text-coral font-bold mb-1">Inside Jokes</p>
+                            <h3 class="font-display text-2xl sm:text-3xl font-black leading-tight mb-2.5">
+                                One Glance &amp; We're Laughing
+                            </h3>
+                            <p class="text-sm text-ink/85 leading-relaxed">
+                                Half of our best moments this year make zero sense to anyone else—and that's exactly why they're priceless.
+                            </p>
+                        </div>
+                        <div class="js-slam-stamp inline-block self-start ink-stamp text-xs text-coral border-coral">
+                            CORE MEMORY
+                        </div>
+                    </article>
+
+                    <!-- Frame 5: Electric Cobalt 2027 Ticket -->
+                    <article data-base-rot="-2" class="js-reel-card relative shrink-0 w-[285px] sm:w-[335px] bg-cobalt text-paper rounded-2xl p-6 card-tactile flex flex-col justify-between min-h-[325px]">
+                        <div class="washi-tape washi-coral"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-full bg-butter text-ink border-2 border-ink text-[10px] font-black uppercase tracking-wider">
+                                Next Up
+                            </span>
+                            <i data-lucide="compass" class="w-6 h-6 text-butter"></i>
+                        </div>
+                        <div>
+                            <p class="font-hand text-2xl text-butter font-bold mb-1">Boarding Pass</p>
+                            <h3 class="font-display text-2xl sm:text-3xl font-black leading-tight mb-2.5">
+                                365 Brand-New Sunrises
+                            </h3>
+                            <p class="text-sm text-paper/90 leading-relaxed">
+                                Spontaneous trips, bigger wins, and zero wasted energy. 2027 is officially our year, <span class="js-friend-name font-bold underline decoration-butter">My Best Friend</span>.
+                            </p>
+                        </div>
+                        <div class="js-slam-stamp inline-block self-start ink-stamp text-xs text-butter border-butter">
+                            ADMIT TWO &bull; 2027
+                        </div>
+                    </article>
+                </div>
+
+                <div class="h-5 w-full bg-butter/80 border-y-2 border-ink filmstrip-holes mt-6"></div>
+            </div>
+
+            <!-- Reel Progress Pill -->
+            <div class="relative z-10 flex items-center gap-3 text-xs font-bold text-ink/70">
+                <span>CENTER FOCUS &amp; STAMP SLAM</span>
+                <div class="w-28 h-2 rounded-full bg-ink/15 overflow-hidden border border-ink/30">
+                    <div id="reelProgressFill" class="h-full w-0 bg-coral"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER 4: 3D ORIGAMI LETTER + FRIENDSHIP TRIVIA UNLOCK (SHORTER 165vh)
+         ====================================================================== -->
+    <section id="chapterOrigami" class="scroll-track bg-sage" style="height: 165vh;">
+        <div class="sticky-stage paper-grain px-4">
+            <div class="w-full max-w-2xl mx-auto pt-10">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-paper border-2 border-ink text-[11px] font-bold uppercase tracking-widest mb-1">
+                            Chapter 04 &bull; Trivia-Locked Origami
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-4xl font-black text-ink">
+                            An Airmail Note for <span class="js-friend-name text-cobalt">My Best Friend</span>
+                        </h2>
+                    </div>
+
+                    <button
+                        id="snapOpenLetterBtn"
+                        type="button"
+                        class="px-3.5 py-2 rounded-full bg-butter border-2 border-ink text-xs font-bold text-ink hover:bg-coral hover:text-paper transition shrink-0"
+                    >
+                        Snap Open
+                    </button>
+                </div>
+
+                <!-- 3D Origami Airmail Parcel -->
+                <div class="stage-3d relative w-full">
+                    <div class="airmail-border p-2.5 sm:p-3.5 rounded-3xl card-tactile">
+                        <div class="relative bg-paper rounded-2xl overflow-hidden border-2 border-ink">
+                            <!-- Top Folding Flap -->
+                            <div
+                                id="origamiTopFlap"
+                                class="origami-flap relative z-20 bg-apricot border-b-2 border-ink px-5 py-3.5 flex items-center justify-between"
+                            >
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-9 h-9 rounded-lg bg-cobalt text-paper border-2 border-ink flex items-center justify-center font-display font-black text-sm">
+                                        27
+                                    </span>
+                                    <div>
+                                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-coral">Priority Friendship Mail</p>
+                                        <p class="text-xs font-bold text-ink">To: <span class="js-friend-name">My Best Friend</span></p>
+                                    </div>
+                                </div>
+                                <span id="origamiStatusBadge" class="px-2.5 py-1 rounded-full bg-paper border border-ink text-[10px] font-bold uppercase tracking-wider">
+                                    Trivia Locked
+                                </span>
+                            </div>
+
+                            <!-- FRIENDSHIP TRIVIA LOCK OVERLAY (Reveals Letter Once Unlocked) -->
+                            <div id="triviaLockBox" class="p-6 sm:p-8 bg-paper text-center">
+                                <div class="w-12 h-12 rounded-2xl bg-butter border-2 border-ink flex items-center justify-center mx-auto mb-3 shadow-sm">
+                                    <i data-lucide="lock-keyhole" class="w-6 h-6 text-ink"></i>
+                                </div>
+                                <p class="text-[11px] font-black uppercase tracking-[0.2em] text-coral mb-1">
+                                    Friendship Check to Unseal
+                                </p>
+                                <h3 id="triviaQuestionDisplay" class="font-display text-xl sm:text-2xl font-bold text-ink mb-4">
+                                    What do we always say will take "just 10 minutes" but lasts 2 hours?
+                                </h3>
+
+                                <!-- Quick-Tap Choices -->
+                                <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+                                    <button type="button" data-answer="coffee" class="js-trivia-choice px-4 py-2 rounded-full bg-apricot hover:bg-butter border-2 border-ink text-xs sm:text-sm font-bold transition">
+                                        Coffee &amp; Catching Up
+                                    </button>
+                                    <button type="button" data-answer="nap" class="js-trivia-choice px-4 py-2 rounded-full bg-paper hover:bg-butter border-2 border-ink text-xs sm:text-sm font-bold transition">
+                                        A Quick Power Nap
+                                    </button>
+                                    <button type="button" data-answer="scroll" class="js-trivia-choice px-4 py-2 rounded-full bg-paper hover:bg-butter border-2 border-ink text-xs sm:text-sm font-bold transition">
+                                        Checking One Reel
+                                    </button>
+                                </div>
+
+                                <!-- Or Custom Secret Word Input -->
+                                <form id="triviaForm" class="flex items-center justify-center gap-2 max-w-sm mx-auto mb-3">
+                                    <input
+                                        id="triviaAnswerInput"
+                                        type="text"
+                                        placeholder="Or type the secret answer..."
+                                        class="flex-1 rounded-full bg-white border-2 border-ink px-4 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cobalt"
+                                    />
+                                    <button
+                                        type="submit"
+                                        class="px-4 py-2 rounded-full bg-cobalt text-paper border-2 border-ink text-xs font-bold hover:brightness-110 transition"
+                                    >
+                                        Unlock
+                                    </button>
+                                </form>
+
+                                <button
+                                    id="skipTriviaBtn"
+                                    type="button"
+                                    class="text-xs font-bold text-ink/55 hover:text-coral underline transition"
+                                >
+                                    Skip trivia &amp; unseal letter now
+                                </button>
+                            </div>
+
+                            <!-- Unfolding Letter Content (Shown After Trivia Unlock) -->
+                            <div
+                                id="origamiLetterSheet"
+                                class="origami-letter-body hidden p-6 sm:p-8 bg-paper"
+                            >
+                                <p id="letterSalutation" class="font-hand text-3xl text-coral font-bold mb-3">
+                                    Dear My Best Friend,
+                                </p>
+
+                                <div id="letterParagraphsBox" class="space-y-3 text-sm sm:text-base text-ink/90 leading-relaxed font-medium">
+                                    <!-- Dynamically rendered paragraphs -->
+                                </div>
+
+                                <div class="mt-6 pt-4 border-t-2 border-dashed border-ink/20 flex items-end justify-between">
+                                    <div>
+                                        <p class="text-[11px] uppercase tracking-widest font-bold text-ink/55">Always in your corner,</p>
+                                        <p id="letterSignature" class="font-hand text-3xl sm:text-4xl text-cobalt font-bold">
+                                            Your Friend
+                                        </p>
+                                    </div>
+                                    <button
+                                        id="relockTriviaBtn"
+                                        type="button"
+                                        class="px-3 py-1 rounded-full bg-apricot border border-ink text-[10px] font-bold uppercase tracking-wider hover:bg-butter transition"
+                                    >
+                                        Re-lock Trivia
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER 5: SCRATCH-OFF 2027 FOIL TICKET & FORTUNE WHEEL (SHORTER 165vh)
+         ====================================================================== -->
+    <section id="chapterWheel" class="scroll-track bg-apricot" style="height: 165vh;">
+        <div class="sticky-stage flex-col justify-center paper-grain">
+            <!-- Opposite-Direction Scroll-Scrubbed Marquee Ribbons -->
+            <div class="absolute inset-x-0 top-16 pointer-events-none overflow-hidden select-none opacity-20">
+                <div id="marqueeTop" class="font-display font-black text-4xl sm:text-6xl whitespace-nowrap text-coral will-change-transform">
+                    MORE LAUGHS &bull; ZERO BURNOUT &bull; BOLD WINS &bull; SUNLIT DAYS &bull; MORE LAUGHS &bull;
+                </div>
+            </div>
+
+            <div class="absolute inset-x-0 bottom-10 pointer-events-none overflow-hidden select-none opacity-20">
+                <div id="marqueeBottom" class="font-display font-black text-4xl sm:text-6xl whitespace-nowrap text-cobalt will-change-transform">
+                    HAPPY 2027 &bull; SPONTANEOUS TRIPS &bull; PEACE OF MIND &bull; GOOD VIBES &bull; HAPPY 2027 &bull;
+                </div>
+            </div>
+
+            <!-- Foreground Dual Stage: Wheel + Scratch-Off Foil Ticket -->
+            <div class="relative z-10 w-full max-w-5xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Left: Rotating 6-Slice Editorial Wheel (5 cols) -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="relative w-52 h-52 sm:w-64 sm:h-64 mb-3">
+                        <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[18px] border-t-ink"></div>
+                        <svg
+                            id="fortuneWheelSvg"
+                            viewBox="0 0 300 300"
+                            class="w-full h-full drop-shadow-[5px_5px_0px_#1F1A17] will-change-transform"
+                        >
+                            <circle cx="150" cy="150" r="146" fill="#1F1A17" />
+                            <path d="M150,150 L150,8 A142,142 0 0,1 273,79 Z" fill="#FFE082" stroke="#1F1A17" stroke-width="3" />
+                            <path d="M150,150 L273,79 A142,142 0 0,1 273,221 Z" fill="#E76F51" stroke="#1F1A17" stroke-width="3" />
+                            <path d="M150,150 L273,221 A142,142 0 0,1 150,292 Z" fill="#DCEAD9" stroke="#1F1A17" stroke-width="3" />
+                            <path d="M150,150 L150,292 A142,142 0 0,1 27,221 Z" fill="#2646D1" stroke="#1F1A17" stroke-width="3" />
+                            <path d="M150,150 L27,221 A142,142 0 0,1 27,79 Z" fill="#FFF9F0" stroke="#1F1A17" stroke-width="3" />
+                            <path d="M150,150 L27,79 A142,142 0 0,1 150,8 Z" fill="#F4A261" stroke="#1F1A17" stroke-width="3" />
+                            <g font-family="Inter, sans-serif" font-weight="800" font-size="11" text-anchor="middle">
+                                <text x="195" y="75" fill="#1F1A17" transform="rotate(30 195 75)">TRIPS</text>
+                                <text x="232" y="154" fill="#FFF9F0" transform="rotate(90 232 154)">WINS</text>
+                                <text x="195" y="232" fill="#1F1A17" transform="rotate(150 195 232)">PEACE</text>
+                                <text x="105" y="232" fill="#FFF9F0" transform="rotate(210 105 232)">LAUGHS</text>
+                                <text x="68" y="154" fill="#1F1A17" transform="rotate(270 68 154)">SPARK</text>
+                                <text x="105" y="75" fill="#1F1A17" transform="rotate(330 105 75)">LUCK</text>
+                            </g>
+                            <circle cx="150" cy="150" r="34" fill="#FFF9F0" stroke="#1F1A17" stroke-width="4" />
+                            <text x="150" y="156" text-anchor="middle" font-family="Fraunces, serif" font-weight="900" font-size="18" fill="#1F1A17">2027</text>
+                        </svg>
+                    </div>
+
+                    <button
+                        id="spinBonusBtn"
+                        type="button"
+                        class="px-4 py-2 rounded-full bg-cobalt text-paper border-2 border-ink text-xs font-bold hover:brightness-110 active:translate-y-0.5 transition flex items-center gap-1.5"
+                    >
+                        <i data-lucide="dices" class="w-3.5 h-3.5"></i>
+                        <span>Spin Bonus Fortune</span>
+                    </button>
+                </div>
+
+                <!-- Right: Fortune Readout + Interactive Scratch-Off 2027 Foil Ticket (7 cols) -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- Fortune Ticket Readout -->
+                    <div class="bg-paper rounded-2xl p-5 card-tactile-sm text-left">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-black uppercase tracking-widest text-coral">Scroll-Unlocked 2027 Fortune</span>
+                            <span id="fortuneIndexLabel" class="font-mono text-xs font-bold text-ink/60">01 / 06</span>
+                        </div>
+                        <h3 id="fortuneTitle" class="font-display text-xl sm:text-2xl font-black text-ink mb-1">
+                            Spontaneous Adventures
+                        </h3>
+                        <p id="fortuneDesc" class="text-xs sm:text-sm text-ink/80 leading-relaxed">
+                            At least two unplanned getaways in 2027 that turn into stories we will retell for years.
+                        </p>
+                    </div>
+
+                    <!-- SCRATCH-OFF 2027 FOIL TICKET -->
+                    <div class="bg-butter rounded-3xl p-4 sm:p-5 card-tactile">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-ink">
+                                <i data-lucide="ticket" class="w-4 h-4 text-coral"></i>
+                                <span>Scratch-Off 2027 Golden Voucher</span>
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="scratchPctLabel" class="font-mono text-[11px] font-bold bg-paper px-2 py-0.5 rounded-full border border-ink">0%</span>
+                                <button
+                                    id="resetScratchBtn"
+                                    type="button"
+                                    class="text-[11px] font-bold underline text-ink/70 hover:text-coral"
+                                >
+                                    Reset Foil
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Scratchable Surface Container -->
+                        <div class="relative h-32 sm:h-36 w-full rounded-2xl overflow-hidden border-2 border-ink bg-paper flex flex-col items-center justify-center p-4 text-center select-none">
+                            <!-- Underneath Revealed Prize -->
+                            <p class="text-[10px] font-black uppercase tracking-[0.22em] text-coral mb-1">
+                                Official 2027 Friend Perk Unlocked!
+                            </p>
+                            <p id="voucherPrizeDisplay" class="font-display text-lg sm:text-2xl font-black text-ink leading-tight">
+                                One Coffee &amp; Dessert Treat on Me — Valid All 2027!
+                            </p>
+                            <p class="font-hand text-lg text-cobalt font-bold mt-1">
+                                Signed: <span id="voucherSenderInline">Your Friend</span>
+                            </p>
+
+                            <!-- Metallic Gold Scratch Canvas Overlay -->
+                            <canvas id="scratchCanvas" class="absolute inset-0 w-full h-full z-10"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER 6: DAYLIGHT POSTCARD STUDIO + 4:5 & 9:16 STORY EXPORT
+         ====================================================================== -->
+    <section id="chapterPostcard" class="relative min-h-screen py-20 sm:py-24 pb-28 px-4 bg-paper paper-grain flex items-center">
+        <div class="max-w-4xl mx-auto w-full">
+            <div class="text-center mb-9">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-coral text-paper border-2 border-ink text-xs font-bold uppercase tracking-widest mb-2.5">
+                    Chapter 06 &bull; Interactive Finale
+                </span>
+                <h2 class="font-display text-3xl sm:text-5xl font-black text-ink mb-2.5">
+                    Stamp &amp; Export Your 2027 Keepsake
+                </h2>
+                <p class="text-sm sm:text-base text-ink/75 max-w-lg mx-auto">
+                    Add ink stamps, write a 2027 friendship pact, and export either a 4:5 Postcard or a 9:16 WhatsApp / Instagram Story!
+                </p>
+            </div>
+
+            <!-- Interactive Postcard Preview -->
+            <div class="airmail-border p-3 sm:p-4 rounded-3xl card-tactile mb-7">
+                <div class="bg-paper rounded-2xl border-2 border-ink p-6 sm:p-9 grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch relative overflow-hidden">
+                    <div class="md:col-span-7 flex flex-col justify-between md:border-r-2 md:border-dashed md:border-ink/20 md:pr-6">
+                        <div>
+                            <p class="font-hand text-2xl text-coral font-bold">First Sunrise Edition &bull; 2027</p>
+                            <h3 class="font-display text-3xl sm:text-4xl font-black text-ink mt-1 mb-3">
+                                Cheers to You, <span class="js-friend-name text-cobalt">My Best Friend</span>!
+                            </h3>
+                            <p id="postcardPactPreview" class="font-hand text-2xl text-ink/90 leading-snug bg-butter/40 p-3.5 rounded-xl border border-ink/20">
+                                "Our 2027 Pact: More coffee runs, bigger dreams, and never letting life get too busy to laugh."
+                            </p>
+                        </div>
+
+                        <div id="activeStampsContainer" class="flex flex-wrap items-center gap-2.5 mt-5 min-h-[42px]"></div>
+                    </div>
+
+                    <div class="md:col-span-5 flex flex-col justify-between">
+                        <div class="flex justify-end mb-4">
+                            <div class="w-20 h-24 rounded-lg bg-butter border-2 border-dashed border-ink flex flex-col items-center justify-center text-center p-1 rotate-3 shadow-sm">
+                                <i data-lucide="sun" class="w-6 h-6 text-coral mb-1"></i>
+                                <span class="font-display font-black text-lg leading-none">2027</span>
+                                <span class="text-[9px] font-bold uppercase tracking-wider">POSTAGE</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 text-sm">
+                            <div class="border-b-2 border-ink/20 pb-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-ink/50 block">Deliver To</span>
+                                <span class="font-hand text-2xl font-bold text-ink js-friend-name">My Best Friend</span>
+                            </div>
+                            <div class="border-b-2 border-ink/20 pb-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-ink/50 block">Sent With Love From</span>
+                                <span id="postcardSenderDisplay" class="font-hand text-2xl font-bold text-cobalt">Your Friend</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Stamp, Pact & Export Controls -->
+            <div class="bg-sage/60 rounded-3xl p-5 sm:p-7 card-tactile-sm space-y-5">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input
+                        id="pactInput"
+                        type="text"
+                        maxlength="110"
+                        placeholder="Write a 2027 friendship pact (e.g., Take that Goa trip & crush our goals)..."
+                        class="flex-1 rounded-full bg-paper border-2 border-ink px-5 py-3 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-cobalt"
+                    />
+                    <button
+                        id="applyPactBtn"
+                        type="button"
+                        class="px-5 py-3 rounded-full bg-ink text-paper text-sm font-bold hover:bg-cobalt transition shrink-0"
+                    >
+                        Update Pact
+                    </button>
+                </div>
+
+                <!-- Rubber Stamp Toggles -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-black uppercase tracking-wider text-ink/70 mr-1">Ink Stamps:</span>
+                    <button type="button" data-stamp="BEST YEAR YET" data-color="#E76F51" class="js-stamp-btn px-3.5 py-1.5 rounded-full bg-paper border-2 border-ink text-xs font-bold hover:bg-butter transition">
+                        + BEST YEAR YET
+                    </button>
+                    <button type="button" data-stamp="LUCKY 2027" data-color="#2646D1" class="js-stamp-btn px-3.5 py-1.5 rounded-full bg-paper border-2 border-ink text-xs font-bold hover:bg-butter transition">
+                        + LUCKY 2027
+                    </button>
+                    <button type="button" data-stamp="BFF APPROVED" data-color="#2A9D8F" class="js-stamp-btn px-3.5 py-1.5 rounded-full bg-paper border-2 border-ink text-xs font-bold hover:bg-butter transition">
+                        + BFF APPROVED
+                    </button>
+                    <button type="button" data-stamp="CHEERS!" data-color="#B55400" class="js-stamp-btn px-3.5 py-1.5 rounded-full bg-paper border-2 border-ink text-xs font-bold hover:bg-butter transition">
+                        + CHEERS!
+                    </button>
+                </div>
+
+                <!-- Export & Share Action Row -->
+                <div class="pt-3 border-t-2 border-ink/10 flex flex-wrap items-center justify-between gap-2.5">
+                    <button
+                        id="replayConfettiBtn"
+                        type="button"
+                        class="px-4 py-2.5 rounded-full bg-butter border-2 border-ink text-xs sm:text-sm font-bold text-ink hover:brightness-105 transition flex items-center gap-1.5"
+                    >
+                        <i data-lucide="party-popper" class="w-4 h-4"></i>
+                        <span>Confetti</span>
+                    </button>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button
+                            id="downloadPostcardBtn"
+                            type="button"
+                            class="px-4 py-2.5 rounded-full bg-paper border-2 border-ink text-xs sm:text-sm font-bold text-ink hover:bg-butter transition flex items-center gap-1.5"
+                        >
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>4:5 Postcard</span>
+                        </button>
+
+                        <button
+                            id="downloadStoryBtn"
+                            type="button"
+                            class="px-4 py-2.5 rounded-full bg-cobalt text-paper border-2 border-ink text-xs sm:text-sm font-bold hover:brightness-110 transition flex items-center gap-1.5"
+                        >
+                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                            <span>9:16 Story (PNG)</span>
+                        </button>
+
+                        <button
+                            id="copyLinkBtn"
+                            type="button"
+                            class="px-4 py-2.5 rounded-full bg-coral text-paper border-2 border-ink text-xs sm:text-sm font-bold hover:brightness-105 transition flex items-center gap-1.5"
+                        >
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                            <span>Copy Link</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PERSONALIZE MODAL -->
+    <div id="personalizeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/55 backdrop-blur-sm">
+        <div class="bg-paper rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 sm:p-7 card-tactile">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="font-display text-2xl font-black text-ink">Personalize Sunrise 2027</h3>
+                    <p class="text-xs text-ink/65">Customize names, trivia lock, voucher prize, and letter.</p>
+                </div>
+                <button
+                    id="closePersonalizeBtn"
+                    type="button"
+                    aria-label="Close modal"
+                    class="w-9 h-9 rounded-full bg-apricot border-2 border-ink flex items-center justify-center text-ink hover:bg-coral hover:text-paper transition"
+                >
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="personalizeForm" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="inputFriend" class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">
+                            Friend's Name
+                        </label>
+                        <input
+                            id="inputFriend"
+                            type="text"
+                            maxlength="34"
+                            class="w-full rounded-xl bg-white border-2 border-ink px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cobalt"
+                        />
+                    </div>
+                    <div>
+                        <label for="inputSender" class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">
+                            Your Name
+                        </label>
+                        <input
+                            id="inputSender"
+                            type="text"
+                            maxlength="34"
+                            class="w-full rounded-xl bg-white border-2 border-ink px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cobalt"
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="inputTagline" class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">
+                        2027 Calendar Subtitle
+                    </label>
+                    <input
+                        id="inputTagline"
+                        type="text"
+                        maxlength="120"
+                        class="w-full rounded-xl bg-white border-2 border-ink px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cobalt"
+                    />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="inputTriviaQ" class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">
+                            Trivia Lock Question
+                        </label>
+                        <input
+                            id="inputTriviaQ"
+                            type="text"
+                            maxlength="110"
+                            class="w-full rounded-xl bg-white border-2 border-ink px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cobalt"
+                        />
+                    </div>
+                    <div>
+                        <label for="inputTriviaA" class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">
+                            Secret Answer Keyword
+                        </label>
+                        <input
+                            id="inputTriviaA"
+                            type="text"
+                            maxlength="40"
+                            class="w-full rounded-xl bg-white border-2 border-ink px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cobalt"
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="inputVoucher" class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">
+                        Scratch-Off 2027 Golden Voucher Prize
+                    </label>
+                    <input
+                        id="inputVoucher"
+                        type="text"
+                        maxlength="90"
+                        class="w-full rounded-xl bg-white border-2 border-ink px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-cobalt"
+                    />
+                </div>
+
+                <div>
+                    <label for="inputLetter" class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">
+                        Origami Airmail Letter (Blank line between paragraphs)
+                    </label>
+                    <textarea
+                        id="inputLetter"
+                        rows="4"
+                        class="w-full rounded-xl bg-white border-2 border-ink px-3.5 py-2 text-sm font-medium leading-relaxed focus:outline-none focus:ring-2 focus:ring-cobalt"
+                    ></textarea>
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-2.5">
+                    <button
+                        id="resetModalBtn"
+                        type="button"
+                        class="px-4 py-2 rounded-full bg-apricot border-2 border-ink text-xs font-bold text-ink hover:bg-butter transition"
+                    >
+                        Reset
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button
+                            id="modalCopyBtn"
+                            type="button"
+                            class="px-4 py-2 rounded-full bg-paper border-2 border-ink text-xs sm:text-sm font-bold text-ink hover:bg-butter transition"
+                        >
+                            Copy Link
+                        </button>
+                        <button
+                            type="submit"
+                            class="px-5 py-2 rounded-full bg-coral text-paper border-2 border-ink text-xs sm:text-sm font-bold hover:brightness-105 transition"
+                        >
+                            Save &amp; Apply
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- In-Page Toast -->
+    <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 -translate-y-8 opacity-0 pointer-events-none z-50 px-5 py-2.5 rounded-full bg-ink text-butter border-2 border-butter text-xs sm:text-sm font-bold shadow-xl">
+        Notification
+    </div>
+
+    <!-- Offscreen Canvases for 4:5 Postcard & 9:16 Story Exports -->
+    <canvas id="postcardExportCanvas" width="1080" height="1350" class="hidden"></canvas>
+    <canvas id="storyExportCanvas" width="1080" height="1920" class="hidden"></canvas>
+
+    <script>
+        (function ()
+        {
+            'use strict';
+
+            /* ================================================================
+               1. STATE & DATA DEFINITIONS
+               ================================================================ */
+            const STORAGE_KEY = 'sunrise_2027_scroll_wish_v2';
+
+            const FORTUNES =
+            [
+                {
+                    title: 'Spontaneous Adventures',
+                    desc: 'At least two unplanned getaways in 2027 that turn into the stories we will still be retelling ten years from now.'
+                },
+                {
+                    title: 'Big Career & Personal Wins',
+                    desc: 'The quiet effort you put in during 2026 is about to pay off loudly. Get ready to celebrate major milestones.'
+                },
+                {
+                    title: 'Unbothered Peace of Mind',
+                    desc: 'Zero unnecessary stress, healthier boundaries, deep sleep, and mornings that actually feel good to wake up to.'
+                },
+                {
+                    title: 'Endless Inside Jokes',
+                    desc: 'More chaotic voice notes, late-night memes, and coffee runs where we lose track of time completely.'
+                },
+                {
+                    title: 'Creative Breakthroughs',
+                    desc: 'Fresh ideas clicking into place effortlessly—this is the year you launch the bold things you have been dreaming about.'
+                },
+                {
+                    title: 'Ridiculously Good Luck',
+                    desc: 'Green lights, right timing, serendipitous meetings, and unexpected plot twists that work out in your favor.'
+                }
+            ];
+
+            const DEFAULT_STATE =
+            {
+                friendName: 'My Best Friend',
+                senderName: 'Your Friend',
+                heroTagline: 'Here is to sunlit mornings, chaotic laughs, and our boldest chapter yet.',
+                triviaQuestion: 'What do we always say will take "just 10 minutes" but lasts 2 hours?',
+                triviaAnswer: 'coffee',
+                voucherPrize: 'One Coffee & Dessert Treat on Me — Valid All 2027!',
+                letterParagraphs:
+                [
+                    'As we peel away the very last page of 2026, I wanted to send you something a little brighter than the usual midnight text. Thank you for being the person who makes ordinary days feel lighter just by showing up.',
+                    'Watching you grow through every high and chaotic curveball this year has been genuinely inspiring. You bring warmth, loyalty, and the best kind of humor into every room you walk into.',
+                    'Here is to 2027: may your mornings feel peaceful, your risks pay off wildly, and our friendship keep getting even better. Let us make this our favorite chapter yet.'
+                ],
+                pactText: 'Our 2027 Pact: More coffee runs, bigger dreams, and never letting life get too busy to laugh.',
+                shredCount: 0,
+                activeStamps:
+                [
+                    { label: 'BEST YEAR YET', color: '#E76F51' },
+                    { label: 'LUCKY 2027', color: '#2646D1' }
+                ]
+            };
+
+            let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            let isSoundEnabled = false;
+            let audioCtx = null;
+            let isAutoScrolling = false;
+            let autoScrollRaf = null;
+            let isLetterUnlocked = false;
+            let tearSoundPlayed = false;
+            let finaleConfettiFired = false;
+            let bonusSpinOffset = 0;
+            let lastFortuneIndex = -1;
+            let lastCenteredCardIndex = -1;
+            let toastTimer = null;
+
+            /* Silky Lerp Scroll State */
+            let smoothScrollY = 0;
+            let scrollVelocity = 0;
+
+            /* Scroll-Reactive Vinyl Mini-Player State */
+            let isVinylPlaying = false;
+            let vinylAngle = 0;
+            let vinylLoopTimer = null;
+            let vinylChordStep = 0;
+
+            /* ================================================================
+               2. PERSISTENCE (URL HASH + LOCALSTORAGE)
+               ================================================================ */
+            function loadState()
+            {
+                const hash = window.location.hash || '';
+                if (hash.startsWith('#wish='))
+                {
+                    try
+                    {
+                        const json = decodeURIComponent(escape(atob(hash.slice(6))));
+                        const parsed = JSON.parse(json);
+                        if (parsed && typeof parsed === 'object')
+                        {
+                            if (parsed.friendName) appState.friendName = String(parsed.friendName).slice(0, 34);
+                            if (parsed.senderName) appState.senderName = String(parsed.senderName).slice(0, 34);
+                            if (parsed.heroTagline) appState.heroTagline = String(parsed.heroTagline).slice(0, 120);
+                            if (parsed.triviaQuestion) appState.triviaQuestion = String(parsed.triviaQuestion).slice(0, 110);
+                            if (parsed.triviaAnswer) appState.triviaAnswer = String(parsed.triviaAnswer).slice(0, 40);
+                            if (parsed.voucherPrize) appState.voucherPrize = String(parsed.voucherPrize).slice(0, 90);
+                            if (parsed.pactText) appState.pactText = String(parsed.pactText).slice(0, 110);
+                            if (Array.isArray(parsed.letterParagraphs) && parsed.letterParagraphs.length > 0)
+                            {
+                                appState.letterParagraphs = parsed.letterParagraphs.map(String);
+                            }
+                            return;
+                        }
+                    }
+                    catch (err)
+                    {
+                        /* Ignore invalid hash */
+                    }
+                }
+
+                try
+                {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved)
+                    {
+                        const parsed = JSON.parse(saved);
+                        appState = Object.assign({}, appState, parsed);
+                    }
+                }
+                catch (err)
+                {
+                    /* Storage optional */
+                }
+            }
+
+            function saveState()
+            {
+                try
+                {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                }
+                catch (err)
+                {
+                    /* Storage optional */
+                }
+            }
+
+            /* ================================================================
+               3. SYNCED MICRO-FOLEY WEB AUDIO ENGINE + LO-FI VINYL SYNTH
+               ================================================================ */
+            function ensureAudio(force)
+            {
+                if (!isSoundEnabled && !force) return null;
+                try
+                {
+                    if (!audioCtx)
+                    {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (AC) audioCtx = new AC();
+                    }
+                    if (audioCtx && audioCtx.state === 'suspended')
+                    {
+                        audioCtx.resume();
+                    }
+                    return audioCtx;
+                }
+                catch (err)
+                {
+                    return null;
+                }
+            }
+
+            function playTone(freq, delay, duration, type, volume, force)
+            {
+                const ctx = ensureAudio(force);
+                if (!ctx) return;
+
+                const now = ctx.currentTime + (delay || 0);
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type || 'triangle';
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(volume || 0.055, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + (duration || 0.25));
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + (duration || 0.25) + 0.04);
+            }
+
+            function playNoiseBurst(duration, filterFreq, qVal, volume)
+            {
+                const ctx = ensureAudio();
+                if (!ctx) return;
+
+                const bufferSize = Math.floor(ctx.sampleRate * duration);
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++)
+                {
+                    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+                }
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = filterFreq || 1800;
+                filter.Q.value = qVal || 1.2;
+
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(volume || 0.09, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                noise.start();
+            }
+
+            function playPaperRipFoley()
+            {
+                playNoiseBurst(0.28, 2200, 1.5, 0.11);
+                playBrightChord();
+            }
+
+            function playShredderFoley()
+            {
+                playNoiseBurst(0.65, 950, 2.2, 0.13);
+                playTone(115, 0, 0.55, 'sawtooth', 0.035);
+                playTone(132, 0.12, 0.45, 'square', 0.02);
+            }
+
+            function playStampSlamFoley()
+            {
+                playTone(135, 0, 0.09, 'sine', 0.09);
+                playNoiseBurst(0.05, 900, 1.0, 0.05);
+            }
+
+            let lastScratchAudioAt = 0;
+            function playFoilScratchFoley()
+            {
+                const now = performance.now();
+                if (now - lastScratchAudioAt < 65) return;
+                lastScratchAudioAt = now;
+                playNoiseBurst(0.06, 3600, 2.8, 0.05);
+            }
+
+            function playBrightChord()
+            {
+                [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i)
+                {
+                    playTone(f, i * 0.055, 0.55, 'triangle', 0.05);
+                });
+            }
+
+            function playTickSound()
+            {
+                playTone(460, 0, 0.045, 'sine', 0.03);
+            }
+
+            /* Warm Lo-Fi Vinyl Progression */
+            const LOFI_CHORDS =
+            [
+                [261.63, 329.63, 392.00, 493.88],
+                [220.00, 261.63, 329.63, 392.00],
+                [174.61, 220.00, 261.63, 329.63],
+                [196.00, 246.94, 293.66, 392.00]
+            ];
+
+            function playVinylBar()
+            {
+                if (!isVinylPlaying) return;
+                const chord = LOFI_CHORDS[vinylChordStep % LOFI_CHORDS.length];
+                vinylChordStep++;
+                const pitchBend = 1 + Math.max(-0.04, Math.min(0.06, scrollVelocity * 0.0005));
+                chord.forEach(function (freq, idx)
+                {
+                    playTone(freq * pitchBend, idx * 0.06, 1.4, 'sine', 0.028, true);
+                });
+            }
+
+            function toggleVinylPlayer()
+            {
+                isVinylPlaying = !isVinylPlaying;
+                const dot = document.getElementById('vinylStatusDot');
+                const txt = document.getElementById('vinylStatusText');
+                const rpm = document.getElementById('vinylRpmLabel');
+
+                if (isVinylPlaying)
+                {
+                    ensureAudio(true);
+                    dot.classList.remove('bg-ink/30');
+                    dot.classList.add('bg-emerald-500', 'animate-pulse');
+                    txt.textContent = 'Spinning 45 RPM';
+                    rpm.textContent = 'Lo-Fi Sunrise Chords';
+                    playVinylBar();
+                    if (vinylLoopTimer) clearInterval(vinylLoopTimer);
+                    vinylLoopTimer = setInterval(playVinylBar, 1650);
+                }
+                else
+                {
+                    dot.classList.remove('bg-emerald-500', 'animate-pulse');
+                    dot.classList.add('bg-ink/30');
+                    txt.textContent = 'Lo-Fi Vinyl';
+                    rpm.textContent = 'Paused • Scroll-Reactive';
+                    if (vinylLoopTimer) clearInterval(vinylLoopTimer);
+                }
+            }
+
+            /* ================================================================
+               4. UI RENDERING & TOAST
+               ================================================================ */
+            function showToast(msg)
+            {
+                const el = document.getElementById('toastBanner');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.remove('opacity-0', '-translate-y-8');
+                el.classList.add('opacity-100', 'translate-y-0');
+
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function ()
+                {
+                    el.classList.remove('opacity-100', 'translate-y-0');
+                    el.classList.add('opacity-0', '-translate-y-8');
+                }, 2600);
+            }
+
+            function renderPersonalizedUI()
+            {
+                document.querySelectorAll('.js-friend-name').forEach(function (el)
+                {
+                    el.textContent = appState.friendName;
+                });
+
+                document.getElementById('heroTaglineDisplay').textContent = appState.heroTagline;
+                document.getElementById('triviaQuestionDisplay').textContent = appState.triviaQuestion;
+                document.getElementById('voucherPrizeDisplay').textContent = appState.voucherPrize;
+                document.getElementById('voucherSenderInline').textContent = appState.senderName;
+                document.getElementById('letterSalutation').textContent = 'Dear ' + appState.friendName + ',';
+                document.getElementById('letterSignature').textContent = appState.senderName;
+                document.getElementById('postcardSenderDisplay').textContent = appState.senderName;
+                document.getElementById('postcardPactPreview').textContent = '"' + appState.pactText + '"';
+                document.getElementById('shredCountBadge').textContent = appState.shredCount + ' Shredded';
+
+                const box = document.getElementById('letterParagraphsBox');
+                box.innerHTML = '';
+                appState.letterParagraphs.forEach(function (para)
+                {
+                    const p = document.createElement('p');
+                    p.textContent = para;
+                    box.appendChild(p);
+                });
+
+                renderStamps();
+            }
+
+            function renderStamps()
+            {
+                const container = document.getElementById('activeStampsContainer');
+                container.innerHTML = '';
+
+                if (appState.activeStamps.length === 0)
+                {
+                    const hint = document.createElement('span');
+                    hint.className = 'text-xs italic text-ink/45';
+                    hint.textContent = 'Tap any ink stamp below to stamp your postcard...';
+                    container.appendChild(hint);
+                }
+                else
+                {
+                    appState.activeStamps.forEach(function (st, idx)
+                    {
+                        const badge = document.createElement('span');
+                        const rot = idx % 2 === 0 ? '-rotate-3' : 'rotate-2';
+                        badge.className = 'ink-stamp text-[11px] ' + rot;
+                        badge.style.color = st.color;
+                        badge.textContent = st.label;
+                        container.appendChild(badge);
+                    });
+                }
+
+                document.querySelectorAll('.js-stamp-btn').forEach(function (btn)
+                {
+                    const label = btn.getAttribute('data-stamp');
+                    const active = appState.activeStamps.some(function (s) { return s.label === label; });
+                    btn.classList.toggle('bg-butter', active);
+                    btn.classList.toggle('bg-paper', !active);
+                });
+            }
+
+            /* ================================================================
+               5. PAPER SHREDDER INTERACTION
+               ================================================================ */
+            let isShreddingNow = false;
+
+            function triggerPaperShred(text)
+            {
+                const clean = (text || '').trim();
+                if (!clean || isShreddingNow) return;
+                isShreddingNow = true;
+
+                const slip = document.getElementById('shredderMemoSlip');
+                const slipText = document.getElementById('shredderSlipText');
+                const bin = document.getElementById('shredderBin');
+                const emptyHint = document.getElementById('shredBinEmptyHint');
+
+                slipText.textContent = clean;
+                slip.classList.remove('animate-feed-slip');
+                void slip.offsetWidth;
+                slip.classList.add('animate-feed-slip');
+
+                playShredderFoley();
+
+                if (emptyHint) emptyHint.classList.add('hidden');
+
+                /* Spawn 14 falling paper strips */
+                setTimeout(function ()
+                {
+                    const stripColors = ['#FFF9F0', '#FFE8D6', '#FFF9F0', '#FFE082'];
+                    for (let i = 0; i < 14; i++)
+                    {
+                        const strip = document.createElement('div');
+                        strip.className = 'shred-strip w-2.5 sm:w-3 h-20 rounded-b border border-ink/40 shrink-0';
+                        strip.style.backgroundColor = stripColors[i % stripColors.length];
+                        strip.style.setProperty('--rot', ((Math.random() - 0.5) * 32).toFixed(1) + 'deg');
+                        strip.style.animationDelay = (Math.random() * 0.18).toFixed(2) + 's';
+                        bin.appendChild(strip);
+
+                        setTimeout(function ()
+                        {
+                            if (strip.parentNode) strip.parentNode.removeChild(strip);
+                        }, 1450);
+                    }
+                }, 220);
+
+                appState.shredCount += 1;
+                saveState();
+                document.getElementById('shredCountBadge').textContent = appState.shredCount + ' Shredded';
+                showToast('Shredded "' + clean + '" — gone for good!');
+
+                setTimeout(function ()
+                {
+                    slip.classList.remove('animate-feed-slip');
+                    slipText.textContent = 'Ready for the next 2026 worry...';
+                    isShreddingNow = false;
+                }, 900);
+            }
+
+            /* ================================================================
+               6. SCRATCH-OFF 2027 METALLIC FOIL CANVAS
+               ================================================================ */
+            const scratchCanvas = document.getElementById('scratchCanvas');
+            const scratchCtx = scratchCanvas.getContext('2d');
+            let isScratching = false;
+            let scratchRevealed = false;
+            let scratchSampleCounter = 0;
+
+            function initScratchFoil()
+            {
+                const rect = scratchCanvas.parentElement.getBoundingClientRect();
+                scratchCanvas.width = Math.max(260, Math.floor(rect.width));
+                scratchCanvas.height = Math.max(120, Math.floor(rect.height));
+
+                scratchCtx.globalCompositeOperation = 'source-over';
+                const grad = scratchCtx.createLinearGradient(0, 0, scratchCanvas.width, scratchCanvas.height);
+                grad.addColorStop(0, '#E8C56B');
+                grad.addColorStop(0.35, '#F9E6A2');
+                grad.addColorStop(0.65, '#D49A42');
+                grad.addColorStop(1, '#F2D078');
+                scratchCtx.fillStyle = grad;
+                scratchCtx.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+
+                /* Subtle Foil Shimmer Stripes */
+                scratchCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                for (let x = -40; x < scratchCanvas.width + 40; x += 26)
+                {
+                    scratchCtx.beginPath();
+                    scratchCtx.moveTo(x, 0);
+                    scratchCtx.lineTo(x + 10, 0);
+                    scratchCtx.lineTo(x - 24, scratchCanvas.height);
+                    scratchCtx.lineTo(x - 34, scratchCanvas.height);
+                    scratchCtx.closePath();
+                    scratchCtx.fill();
+                }
+
+                scratchCtx.fillStyle = '#1F1A17';
+                scratchCtx.font = '800 15px Inter, sans-serif';
+                scratchCtx.textAlign = 'center';
+                scratchCtx.fillText('RUB OR SCRATCH GOLD FOIL TO REVEAL', scratchCanvas.width / 2, scratchCanvas.height / 2 + 5);
+
+                scratchRevealed = false;
+                document.getElementById('scratchPctLabel').textContent = '0%';
+            }
+
+            function scratchAtPoint(clientX, clientY)
+            {
+                const rect = scratchCanvas.getBoundingClientRect();
+                const x = (clientX - rect.left) * (scratchCanvas.width / rect.width);
+                const y = (clientY - rect.top) * (scratchCanvas.height / rect.height);
+
+                scratchCtx.globalCompositeOperation = 'destination-out';
+                scratchCtx.beginPath();
+                scratchCtx.arc(x, y, 22, 0, Math.PI * 2);
+                scratchCtx.fill();
+
+                playFoilScratchFoley();
+
+                scratchSampleCounter++;
+                if (scratchSampleCounter % 6 === 0 && !scratchRevealed)
+                {
+                    const imgData = scratchCtx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+                    let transparentCount = 0;
+                    const step = 16;
+                    const totalChecked = Math.floor(imgData.length / (4 * step));
+                    for (let i = 3; i < imgData.length; i += 4 * step)
+                    {
+                        if (imgData[i] < 128) transparentCount++;
+                    }
+                    const pct = Math.min(100, Math.round((transparentCount / Math.max(1, totalChecked)) * 100));
+                    document.getElementById('scratchPctLabel').textContent = pct + '%';
+
+                    if (pct >= 45)
+                    {
+                        scratchRevealed = true;
+                        scratchCtx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+                        document.getElementById('scratchPctLabel').textContent = '100%';
+                        burstDaylightConfetti();
+                        showToast('2027 Golden Voucher unlocked!');
+                    }
+                }
+            }
+
+            scratchCanvas.addEventListener('pointerdown', function (e)
+            {
+                isScratching = true;
+                scratchCanvas.setPointerCapture(e.pointerId);
+                scratchAtPoint(e.clientX, e.clientY);
+            });
+
+            scratchCanvas.addEventListener('pointermove', function (e)
+            {
+                if (!isScratching) return;
+                scratchAtPoint(e.clientX, e.clientY);
+            });
+
+            scratchCanvas.addEventListener('pointerup', function ()
+            {
+                isScratching = false;
+            });
+
+            scratchCanvas.addEventListener('pointercancel', function ()
+            {
+                isScratching = false;
+            });
+
+            /* ================================================================
+               7. LIVE MINI COUNTDOWN TO JAN 1, 2027
+               ================================================================ */
+            const TARGET_2027 = new Date(2027, 0, 1, 0, 0, 0).getTime();
+
+            function updateMiniCountdown()
+            {
+                const el = document.getElementById('liveCountdownMini');
+                if (!el) return;
+                const diff = TARGET_2027 - Date.now();
+                if (diff <= 0)
+                {
+                    el.textContent = 'WELCOME TO 2027!';
+                    return;
+                }
+                const d = String(Math.floor(diff / 86400000)).padStart(2, '0');
+                const h = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+                const m = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+                const s = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+                el.textContent = d + 'd ' + h + 'h ' + m + 'm ' + s + 's';
+            }
+
+            /* ================================================================
+               8. SILKY LERP SCROLL ENGINE + THUMB SCRUBBER + CENTER FOCUS
+               ================================================================ */
+            function clamp01(v)
+            {
+                return Math.max(0, Math.min(1, v));
+            }
+
+            function getLerpedSectionProgress(sectionEl)
+            {
+                const top = sectionEl.offsetTop;
+                const scrollable = Math.max(1, sectionEl.offsetHeight - window.innerHeight);
+                return clamp01((smoothScrollY - top) / scrollable);
+            }
+
+            function burstDaylightConfetti()
+            {
+                if (typeof window.confetti !== 'function') return;
+                window.confetti(
+                {
+                    particleCount: 80,
+                    spread: 78,
+                    origin: { y: 0.65 },
+                    colors: ['#E76F51', '#FFE082', '#2646D1', '#2A9D8F', '#FFF9F0']
+                });
+                playBrightChord();
+            }
+
+            const secTear = document.getElementById('chapterTear');
+            const secShredder = document.getElementById('chapterShredder');
+            const secReel = document.getElementById('chapterReel');
+            const secOrigami = document.getElementById('chapterOrigami');
+            const secWheel = document.getElementById('chapterWheel');
+            const secPostcard = document.getElementById('chapterPostcard');
+
+            const elProgressBar = document.getElementById('scrollProgressBar');
+            const elNavSun = document.getElementById('navSunIcon');
+            const elSunriseBackdrop = document.getElementById('sunriseBackdrop');
+            const elCal2026 = document.getElementById('calendarPage2026');
+            const elCal2027 = document.getElementById('calendarPage2027');
+            const elTearHint = document.getElementById('tearHintText');
+            const elParallaxShapes = document.querySelectorAll('.js-parallax-shape');
+
+            const elFilmstrip = document.getElementById('filmstripTrack');
+            const elReelCards = document.querySelectorAll('.js-reel-card');
+            const elReelBg = document.getElementById('reelBgText');
+            const elReelProgress = document.getElementById('reelProgressFill');
+
+            const elOrigamiFlap = document.getElementById('origamiTopFlap');
+            const elOrigamiSheet = document.getElementById('origamiLetterSheet');
+            const elOrigamiBadge = document.getElementById('origamiStatusBadge');
+
+            const elWheelSvg = document.getElementById('fortuneWheelSvg');
+            const elMarqueeTop = document.getElementById('marqueeTop');
+            const elMarqueeBottom = document.getElementById('marqueeBottom');
+            const elNavPills = document.querySelectorAll('.js-nav-pill');
+
+            const elThumbTrack = document.getElementById('thumbScrubberTrack');
+            const elThumbHandle = document.getElementById('thumbScrubberHandle');
+            const elScrubberPct = document.getElementById('scrubberPctBadge');
+            const elVinylDisc = document.getElementById('vinylDiscSvg');
+
+            function renderLerpFrame()
+            {
+                const targetY = window.scrollY;
+                const delta = targetY - smoothScrollY;
+                smoothScrollY += delta * 0.12;
+                if (Math.abs(delta) < 0.1) smoothScrollY = targetY;
+                scrollVelocity = delta;
+
+                const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                const globalP = clamp01(smoothScrollY / maxScroll);
+
+                /* Progress Bar + Sun Rotation + Thumb Scrubber Handle */
+                elProgressBar.style.width = (globalP * 100).toFixed(2) + '%';
+                elNavSun.style.transform = 'rotate(' + (smoothScrollY * 0.18).toFixed(1) + 'deg)';
+
+                const trackH = elThumbTrack.clientHeight - 28;
+                elThumbHandle.style.top = (6 + globalP * Math.max(10, trackH)).toFixed(1) + 'px';
+                elScrubberPct.textContent = Math.round(globalP * 100) + '%';
+
+                /* Scroll-Reactive Vinyl Rotation */
+                const baseSpin = isVinylPlaying ? 1.8 : 0.0;
+                vinylAngle += baseSpin + scrollVelocity * 0.25;
+                elVinylDisc.style.transform = 'rotate(' + vinylAngle.toFixed(1) + 'deg)';
+
+                /* ---- CHAPTER 1: CALENDAR TEAR ---- */
+                const pTear = getLerpedSectionProgress(secTear);
+                const peel = clamp01((pTear - 0.04) / 0.72);
+
+                elCal2026.style.transform =
+                    'translate3d(' + (peel * -85).toFixed(1) + 'px, ' + (peel * -360).toFixed(1) + 'px, 0) ' +
+                    'rotateX(' + (peel * 78).toFixed(1) + 'deg) rotateZ(' + (peel * -15).toFixed(1) + 'deg)';
+                elCal2026.style.opacity = clamp01(1 - (peel - 0.55) / 0.45).toFixed(3);
+                elCal2026.style.pointerEvents = peel > 0.7 ? 'none' : 'auto';
+
+                elCal2027.style.transform = 'scale(' + (0.94 + peel * 0.06).toFixed(3) + ')';
+                elSunriseBackdrop.style.transform =
+                    'scale(' + (1.0 + pTear * 0.11).toFixed(3) + ') translateY(' + (pTear * -30).toFixed(1) + 'px)';
+
+                elParallaxShapes.forEach(function (shape)
+                {
+                    const speed = parseFloat(shape.getAttribute('data-speed')) || -120;
+                    shape.style.transform = 'translate3d(0, ' + (pTear * speed).toFixed(1) + 'px, 0) rotate(' + (pTear * 85).toFixed(1) + 'deg)';
+                });
+
+                if (peel > 0.52)
+                {
+                    elTearHint.textContent = '2027 Unlocked — Keep scrolling!';
+                    if (!tearSoundPlayed)
+                    {
+                        tearSoundPlayed = true;
+                        playPaperRipFoley();
+                    }
+                }
+                else
+                {
+                    elTearHint.textContent = 'Scroll down to tear off 2026';
+                    if (peel < 0.15) tearSoundPlayed = false;
+                }
+
+                /* ---- CHAPTER 3: HORIZONTAL FILMSTRIP + CENTER FOCUS & STAMP SLAM ---- */
+                const pReel = getLerpedSectionProgress(secReel);
+                const maxShift = Math.max(0, elFilmstrip.scrollWidth - window.innerWidth + 140);
+                elFilmstrip.style.transform = 'translate3d(' + (-pReel * maxShift).toFixed(1) + 'px, 0, 0)';
+                elReelBg.style.transform = 'translate3d(' + (-180 + pReel * 300).toFixed(1) + 'px, 0, 0)';
+                elReelProgress.style.width = (pReel * 100).toFixed(1) + '%';
+
+                const viewportCenterX = window.innerWidth / 2;
+                let closestIdx = -1;
+                let minDist = Infinity;
+
+                elReelCards.forEach(function (card, idx)
+                {
+                    const r = card.getBoundingClientRect();
+                    const cardCenter = r.left + r.width / 2;
+                    const dist = Math.abs(cardCenter - viewportCenterX);
+                    if (dist < minDist)
+                    {
+                        minDist = dist;
+                        closestIdx = idx;
+                    }
+                });
+
+                elReelCards.forEach(function (card, idx)
+                {
+                    const baseRot = parseFloat(card.getAttribute('data-base-rot')) || 0;
+                    const isCenter = idx === closestIdx && pReel > 0.01 && pReel < 0.99;
+                    card.classList.toggle('is-centered', isCenter);
+                    card.style.transform = isCenter
+                        ? 'scale(1.06) rotate(0deg)'
+                        : 'scale(0.96) rotate(' + baseRot + 'deg)';
+                });
+
+                if (closestIdx !== lastCenteredCardIndex && pReel > 0.03 && pReel < 0.97)
+                {
+                    lastCenteredCardIndex = closestIdx;
+                    playStampSlamFoley();
+                }
+
+                /* ---- CHAPTER 4: ORIGAMI AIRMAIL UNFOLD ---- */
+                const pOrigami = getLerpedSectionProgress(secOrigami);
+                const flapP = clamp01(pOrigami / 0.42);
+                const sheetP = clamp01((pOrigami - 0.18) / 0.55);
+
+                elOrigamiFlap.style.transform = 'rotateX(' + (flapP * -20).toFixed(1) + 'deg)';
+                if (isLetterUnlocked)
+                {
+                    elOrigamiSheet.style.transform =
+                        'perspective(1000px) rotateX(' + ((1 - sheetP) * -35).toFixed(1) + 'deg) scaleY(' + (0.82 + sheetP * 0.18).toFixed(3) + ')';
+                    elOrigamiSheet.style.opacity = (0.4 + sheetP * 0.6).toFixed(3);
+                    elOrigamiBadge.textContent = sheetP > 0.7 ? 'Unfolded' : 'Opening...';
+                }
+
+                /* ---- CHAPTER 5: WHEEL & MARQUEES ---- */
+                const pWheel = getLerpedSectionProgress(secWheel);
+                const totalDeg = pWheel * 360 + bonusSpinOffset;
+                elWheelSvg.style.transform = 'rotate(' + totalDeg.toFixed(1) + 'deg)';
+                elMarqueeTop.style.transform = 'translate3d(' + (-pWheel * 320).toFixed(1) + 'px, 0, 0)';
+                elMarqueeBottom.style.transform = 'translate3d(' + (-300 + pWheel * 320).toFixed(1) + 'px, 0, 0)';
+
+                const normalizedDeg = ((360 - (totalDeg % 360)) + 360) % 360;
+                const fortuneIdx = Math.floor(normalizedDeg / 60) % FORTUNES.length;
+                if (fortuneIdx !== lastFortuneIndex)
+                {
+                    lastFortuneIndex = fortuneIdx;
+                    const item = FORTUNES[fortuneIdx];
+                    document.getElementById('fortuneTitle').textContent = item.title;
+                    document.getElementById('fortuneDesc').textContent = item.desc;
+                    document.getElementById('fortuneIndexLabel').textContent = '0' + (fortuneIdx + 1) + ' / 06';
+                    if (pWheel > 0.05 && pWheel < 0.95) playTickSound();
+                }
+
+                /* ---- CHAPTER 6: FINALE CONFETTI ---- */
+                const postTop = secPostcard.offsetTop - smoothScrollY;
+                if (!finaleConfettiFired && postTop < window.innerHeight * 0.65)
+                {
+                    finaleConfettiFired = true;
+                    burstDaylightConfetti();
+                }
+
+                /* Active Nav Pill */
+                let activeIdx = 0;
+                if (smoothScrollY >= secPostcard.offsetTop - window.innerHeight * 0.4) activeIdx = 5;
+                else if (smoothScrollY >= secWheel.offsetTop - window.innerHeight * 0.4) activeIdx = 4;
+                else if (smoothScrollY >= secOrigami.offsetTop - window.innerHeight * 0.4) activeIdx = 3;
+                else if (smoothScrollY >= secReel.offsetTop - window.innerHeight * 0.4) activeIdx = 2;
+                else if (smoothScrollY >= secShredder.offsetTop - window.innerHeight * 0.4) activeIdx = 1;
+
+                elNavPills.forEach(function (pill)
+                {
+                    const idx = Number(pill.getAttribute('data-chapter'));
+                    pill.classList.toggle('bg-butter', idx === activeIdx);
+                    pill.classList.toggle('border', idx === activeIdx);
+                    pill.classList.toggle('border-ink', idx === activeIdx);
+                });
+
+                requestAnimationFrame(renderLerpFrame);
+            }
+
+            /* Right-Edge Thumb Scrubber Drag Handler */
+            let isScrubbingThumb = false;
+
+            function scrubToClientY(clientY)
+            {
+                const rect = elThumbTrack.getBoundingClientRect();
+                const pct = clamp01((clientY - rect.top) / rect.height);
+                const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                window.scrollTo(0, pct * maxScroll);
+            }
+
+            elThumbTrack.addEventListener('pointerdown', function (e)
+            {
+                isScrubbingThumb = true;
+                stopAutoScroll();
+                elThumbTrack.setPointerCapture(e.pointerId);
+                scrubToClientY(e.clientY);
+            });
+
+            elThumbTrack.addEventListener('pointermove', function (e)
+            {
+                if (!isScrubbingThumb) return;
+                scrubToClientY(e.clientY);
+            });
+
+            elThumbTrack.addEventListener('pointerup', function ()
+            {
+                isScrubbingThumb = false;
+            });
+
+            /* ================================================================
+               9. AUTO-SCROLL CINEMA MODE
+               ================================================================ */
+            function stopAutoScroll()
+            {
+                isAutoScrolling = false;
+                if (autoScrollRaf) cancelAnimationFrame(autoScrollRaf);
+                document.getElementById('autoScrollLabel').textContent = 'Auto-Scroll';
+                const icon = document.getElementById('autoScrollIcon');
+                icon.setAttribute('data-lucide', 'play');
+                if (window.lucide) window.lucide.createIcons();
+            }
+
+            function stepAutoScroll()
+            {
+                if (!isAutoScrolling) return;
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                if (window.scrollY >= maxScroll - 2)
+                {
+                    stopAutoScroll();
+                    return;
+                }
+                window.scrollBy(0, 3.0);
+                autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+            }
+
+            document.getElementById('autoScrollBtn').addEventListener('click', function ()
+            {
+                if (isAutoScrolling)
+                {
+                    stopAutoScroll();
+                }
+                else
+                {
+                    isAutoScrolling = true;
+                    document.getElementById('autoScrollLabel').textContent = 'Pause';
+                    const icon = document.getElementById('autoScrollIcon');
+                    icon.setAttribute('data-lucide', 'pause');
+                    if (window.lucide) window.lucide.createIcons();
+                    autoScrollRaf = requestAnimationFrame(stepAutoScroll);
+                }
+            });
+
+            window.addEventListener('wheel', function ()
+            {
+                if (isAutoScrolling) stopAutoScroll();
+            }, { passive: true });
+
+            /* ================================================================
+               10. TRIVIA UNLOCK FOR ORIGAMI LETTER
+               ================================================================ */
+            function unlockOrigamiLetter()
+            {
+                isLetterUnlocked = true;
+                document.getElementById('triviaLockBox').classList.add('hidden');
+                document.getElementById('origamiLetterSheet').classList.remove('hidden');
+                document.getElementById('origamiStatusBadge').textContent = 'Unfolded';
+                playBrightChord();
+                showToast('Trivia passed — Origami letter unsealed!');
+            }
+
+            function relockOrigamiLetter()
+            {
+                isLetterUnlocked = false;
+                document.getElementById('origamiLetterSheet').classList.add('hidden');
+                document.getElementById('triviaLockBox').classList.remove('hidden');
+                document.getElementById('origamiStatusBadge').textContent = 'Trivia Locked';
+            }
+
+            /* ================================================================
+               11. SHARE LINK + 4:5 POSTCARD PNG + 9:16 STORY PNG EXPORTS
+               ================================================================ */
+            function buildShareUrl()
+            {
+                const payload =
+                {
+                    friendName: appState.friendName,
+                    senderName: appState.senderName,
+                    heroTagline: appState.heroTagline,
+                    triviaQuestion: appState.triviaQuestion,
+                    triviaAnswer: appState.triviaAnswer,
+                    voucherPrize: appState.voucherPrize,
+                    letterParagraphs: appState.letterParagraphs,
+                    pactText: appState.pactText
+                };
+                const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+                window.location.hash = 'wish=' + encoded;
+                return window.location.href;
+            }
+
+            function copyShareLink()
+            {
+                const url = buildShareUrl();
+                if (navigator.clipboard && navigator.clipboard.writeText)
+                {
+                    navigator.clipboard.writeText(url).then(function ()
+                    {
+                        showToast('Personalized Sunrise 2027 link copied!');
+                    }).catch(function ()
+                    {
+                        fallbackCopy(url);
+                    });
+                }
+                else
+                {
+                    fallbackCopy(url);
+                }
+            }
+
+            function fallbackCopy(text)
+            {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try
+                {
+                    document.execCommand('copy');
+                    showToast('Personalized link copied!');
+                }
+                catch (err)
+                {
+                    showToast('Link updated in address bar!');
+                }
+                document.body.removeChild(ta);
+            }
+
+            function wrapText(ctx, text, x, y, maxW, lh)
+            {
+                const words = text.split(' ');
+                let line = '';
+                let curY = y;
+                for (let i = 0; i < words.length; i++)
+                {
+                    const test = line + words[i] + ' ';
+                    if (ctx.measureText(test).width > maxW && i > 0)
+                    {
+                        ctx.fillText(line.trim(), x, curY);
+                        line = words[i] + ' ';
+                        curY += lh;
+                    }
+                    else
+                    {
+                        line = test;
+                    }
+                }
+                ctx.fillText(line.trim(), x, curY);
+                return curY + lh;
+            }
+
+            function downloadPostcardPng()
+            {
+                const canvas = document.getElementById('postcardExportCanvas');
+                const ctx = canvas.getContext('2d');
+                const W = canvas.width;
+                const H = canvas.height;
+
+                ctx.fillStyle = '#FFF9F0';
+                ctx.fillRect(0, 0, W, H);
+
+                const sunGrad = ctx.createRadialGradient(W / 2, 260, 40, W / 2, 260, 560);
+                sunGrad.addColorStop(0, '#FFE082');
+                sunGrad.addColorStop(0.55, '#FFE8D6');
+                sunGrad.addColorStop(1, '#FFF9F0');
+                ctx.fillStyle = sunGrad;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.strokeStyle = '#1F1A17';
+                ctx.lineWidth = 8;
+                ctx.strokeRect(48, 48, W - 96, H - 96);
+
+                ctx.fillStyle = '#E76F51';
+                ctx.fillRect(48, 48, W - 96, 22);
+                ctx.fillStyle = '#2646D1';
+                ctx.fillRect(48, H - 70, W - 96, 22);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#E76F51';
+                ctx.font = '800 28px Inter, sans-serif';
+                ctx.fillText('FIRST SUNRISE EDITION', W / 2, 175);
+
+                ctx.fillStyle = '#1F1A17';
+                ctx.font = '900 190px Georgia, serif';
+                ctx.fillText('2027', W / 2, 360);
+
+                ctx.fillStyle = '#2646D1';
+                ctx.font = 'italic 700 56px Georgia, serif';
+                ctx.fillText('Cheers to ' + appState.friendName + '!', W / 2, 465);
+
+                ctx.fillStyle = '#FFE082';
+                ctx.fillRect(110, 530, W - 220, 270);
+                ctx.strokeStyle = '#1F1A17';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(110, 530, W - 220, 270);
+
+                ctx.fillStyle = '#1F1A17';
+                ctx.font = '600 34px Georgia, serif';
+                wrapText(ctx, '"' + appState.pactText + '"', W / 2, 620, W - 300, 52);
+
+                let sx = 240;
+                appState.activeStamps.slice(0, 3).forEach(function (st, idx)
+                {
+                    ctx.save();
+                    ctx.translate(sx + idx * 300, 930);
+                    ctx.rotate(idx % 2 === 0 ? -0.08 : 0.07);
+                    ctx.strokeStyle = st.color;
+                    ctx.lineWidth = 5;
+                    ctx.strokeRect(-120, -34, 240, 68);
+                    ctx.fillStyle = st.color;
+                    ctx.font = '800 22px Inter, sans-serif';
+                    ctx.fillText(st.label, 0, 8);
+                    ctx.restore();
+                });
+
+                ctx.fillStyle = '#1F1A17';
+                ctx.font = 'italic 700 46px Georgia, serif';
+                ctx.fillText('With love, ' + appState.senderName, W / 2, 1140);
+
+                const link = document.createElement('a');
+                const slug = appState.friendName.toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'friend';
+                link.download = 'sunrise_2027_postcard_' + slug + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                playBrightChord();
+                showToast('4:5 Postcard PNG downloaded!');
+            }
+
+            function downloadStory9x16Png()
+            {
+                const canvas = document.getElementById('storyExportCanvas');
+                const ctx = canvas.getContext('2d');
+                const W = canvas.width;
+                const H = canvas.height;
+
+                /* Sunlit Risograph Vertical Backdrop */
+                const grad = ctx.createLinearGradient(0, 0, 0, H);
+                grad.addColorStop(0, '#FFE082');
+                grad.addColorStop(0.32, '#FFE8D6');
+                grad.addColorStop(0.7, '#FFF9F0');
+                grad.addColorStop(1, '#DCEAD9');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                /* Decorative Sunbeams from Top Center */
+                ctx.save();
+                ctx.translate(W / 2, 340);
+                for (let i = 0; i < 12; i++)
+                {
+                    ctx.rotate(Math.PI / 6);
+                    ctx.fillStyle = 'rgba(255, 249, 240, 0.35)';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(-42, -520);
+                    ctx.lineTo(42, -520);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                /* Bold Outer Editorial Frame */
+                ctx.strokeStyle = '#1F1A17';
+                ctx.lineWidth = 10;
+                ctx.strokeRect(54, 54, W - 108, H - 108);
+
+                /* Header Pill */
+                ctx.fillStyle = '#E76F51';
+                ctx.fillRect(290, 145, 500, 62);
+                ctx.strokeStyle = '#1F1A17';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(290, 145, 500, 62);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#FFF9F0';
+                ctx.font = '800 26px Inter, sans-serif';
+                ctx.fillText('SUNRISE EDITION • STORY', W / 2, 185);
+
+                /* Giant 2027 */
+                ctx.fillStyle = '#1F1A17';
+                ctx.font = '900 230px Georgia, serif';
+                ctx.fillText('2027', W / 2, 460);
+
+                ctx.fillStyle = '#2646D1';
+                ctx.font = 'italic 700 62px Georgia, serif';
+                ctx.fillText('Happy New Year, ' + appState.friendName + '!', W / 2, 575);
+
+                /* Pact Card */
+                ctx.fillStyle = '#FFF9F0';
+                ctx.fillRect(105, 675, W - 210, 380);
+                ctx.strokeStyle = '#1F1A17';
+                ctx.lineWidth = 5;
+                ctx.strokeRect(105, 675, W - 210, 380);
+
+                ctx.fillStyle = '#E76F51';
+                ctx.font = '800 24px Inter, sans-serif';
+                ctx.fillText('OUR 2027 FRIENDSHIP PACT', W / 2, 745);
+
+                ctx.fillStyle = '#1F1A17';
+                ctx.font = '600 38px Georgia, serif';
+                wrapText(ctx, '"' + appState.pactText + '"', W / 2, 825, W - 300, 58);
+
+                /* Golden Voucher Banner */
+                ctx.fillStyle = '#FFE082';
+                ctx.fillRect(105, 1110, W - 210, 180);
+                ctx.strokeStyle = '#1F1A17';
+                ctx.lineWidth = 5;
+                ctx.strokeRect(105, 1110, W - 210, 180);
+
+                ctx.fillStyle = '#2646D1';
+                ctx.font = '800 22px Inter, sans-serif';
+                ctx.fillText('2027 GOLDEN VOUCHER', W / 2, 1170);
+
+                ctx.fillStyle = '#1F1A17';
+                ctx.font = '700 30px Georgia, serif';
+                wrapText(ctx, appState.voucherPrize, W / 2, 1225, W - 280, 40);
+
+                /* Active Ink Stamps */
+                appState.activeStamps.slice(0, 3).forEach(function (st, idx)
+                {
+                    ctx.save();
+                    ctx.translate(230 + idx * 310, 1425);
+                    ctx.rotate(idx % 2 === 0 ? -0.07 : 0.06);
+                    ctx.strokeStyle = st.color;
+                    ctx.lineWidth = 6;
+                    ctx.strokeRect(-125, -36, 250, 72);
+                    ctx.fillStyle = st.color;
+                    ctx.font = '800 23px Inter, sans-serif';
+                    ctx.fillText(st.label, 0, 8);
+                    ctx.restore();
+                });
+
+                /* Shredded Worries Counter + Signature */
+                ctx.fillStyle = '#1F1A17';
+                ctx.font = '700 26px Inter, sans-serif';
+                ctx.fillText(appState.shredCount + ' worries shredded & left in 2026', W / 2, 1580);
+
+                ctx.fillStyle = '#E76F51';
+                ctx.font = 'italic 700 54px Georgia, serif';
+                ctx.fillText('— ' + appState.senderName, W / 2, 1720);
+
+                const link = document.createElement('a');
+                const slug = appState.friendName.toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'friend';
+                link.download = 'sunrise_2027_story_9x16_' + slug + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                playBrightChord();
+                showToast('9:16 WhatsApp / IG Story PNG downloaded!');
+            }
+
+            /* ================================================================
+               12. EVENT LISTENERS
+               ================================================================ */
+            document.getElementById('vinylPlayBtn').addEventListener('click', toggleVinylPlayer);
+
+            document.getElementById('soundToggleBtn').addEventListener('click', function ()
+            {
+                isSoundEnabled = !isSoundEnabled;
+                document.getElementById('soundIconOn').classList.toggle('hidden', !isSoundEnabled);
+                document.getElementById('soundIconOff').classList.toggle('hidden', isSoundEnabled);
+                if (isSoundEnabled)
+                {
+                    ensureAudio();
+                    playBrightChord();
+                    showToast('Synced micro-foley audio enabled');
+                }
+                else
+                {
+                    showToast('Audio muted');
+                }
+            });
+
+            /* Paper Shredder Listeners */
+            document.getElementById('shredderForm').addEventListener('submit', function (e)
+            {
+                e.preventDefault();
+                const input = document.getElementById('shredInput');
+                if (!input.value.trim())
+                {
+                    showToast('Type something to leave behind in 2026!');
+                    input.focus();
+                    return;
+                }
+                triggerPaperShred(input.value);
+                input.value = '';
+            });
+
+            document.querySelectorAll('.js-shred-chip').forEach(function (chip)
+            {
+                chip.addEventListener('click', function ()
+                {
+                    triggerPaperShred(chip.textContent.trim());
+                });
+            });
+
+            /* Custom Photo Upload on Washi-Tape Filmstrip */
+            document.getElementById('customPhotoInput').addEventListener('change', function (e)
+            {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (ev)
+                {
+                    document.getElementById('customPolaroidImg').src = ev.target.result;
+                    playStampSlamFoley();
+                    showToast('Custom friend photo taped onto Frame 01!');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            /* Friendship Trivia Unlock Listeners */
+            document.querySelectorAll('.js-trivia-choice').forEach(function (btn)
+            {
+                btn.addEventListener('click', function ()
+                {
+                    const choice = (btn.getAttribute('data-answer') || '').toLowerCase();
+                    const expected = (appState.triviaAnswer || 'coffee').toLowerCase();
+                    if (choice.includes(expected) || expected.includes(choice) || choice === 'coffee')
+                    {
+                        unlockOrigamiLetter();
+                    }
+                    else
+                    {
+                        playTone(180, 0, 0.16, 'sawtooth', 0.04);
+                        showToast('Close! Try "Coffee & Catching Up" or tap Skip.');
+                    }
+                });
+            });
+
+            document.getElementById('triviaForm').addEventListener('submit', function (e)
+            {
+                e.preventDefault();
+                const val = document.getElementById('triviaAnswerInput').value.trim().toLowerCase();
+                const expected = (appState.triviaAnswer || 'coffee').trim().toLowerCase();
+                if (!val) return;
+                if (val.includes(expected) || expected.includes(val))
+                {
+                    unlockOrigamiLetter();
+                    document.getElementById('triviaAnswerInput').value = '';
+                }
+                else
+                {
+                    playTone(180, 0, 0.16, 'sawtooth', 0.04);
+                    showToast('Not quite! Hint: "' + expected.slice(0, 2) + '..." or tap Skip.');
+                }
+            });
+
+            document.getElementById('skipTriviaBtn').addEventListener('click', unlockOrigamiLetter);
+            document.getElementById('relockTriviaBtn').addEventListener('click', relockOrigamiLetter);
+
+            document.getElementById('snapOpenLetterBtn').addEventListener('click', function ()
+            {
+                if (!isLetterUnlocked) unlockOrigamiLetter();
+                const targetY = secOrigami.offsetTop + (secOrigami.offsetHeight - window.innerHeight) * 0.85;
+                window.scrollTo({ top: targetY, behavior: 'smooth' });
+            });
+
+            /* Scratch Foil Reset & Bonus Wheel Spin */
+            document.getElementById('resetScratchBtn').addEventListener('click', function ()
+            {
+                initScratchFoil();
+                showToast('Gold foil reset — ready to scratch again!');
+            });
+
+            document.getElementById('spinBonusBtn').addEventListener('click', function ()
+            {
+                const extra = 180 + Math.floor(Math.random() * 4) * 60;
+                const startOffset = bonusSpinOffset;
+                const startTime = performance.now();
+                const duration = 700;
+
+                function animSpin(now)
+                {
+                    const t = clamp01((now - startTime) / duration);
+                    const ease = 1 - Math.pow(1 - t, 3);
+                    bonusSpinOffset = startOffset + extra * ease;
+                    if (t < 1)
+                    {
+                        requestAnimationFrame(animSpin);
+                    }
+                    else
+                    {
+                        burstDaylightConfetti();
+                    }
+                }
+                requestAnimationFrame(animSpin);
+            });
+
+            /* Postcard Pact, Stamps & Export Listeners */
+            document.getElementById('applyPactBtn').addEventListener('click', function ()
+            {
+                const val = document.getElementById('pactInput').value.trim();
+                if (!val)
+                {
+                    showToast('Type a 2027 pact first!');
+                    return;
+                }
+                appState.pactText = val;
+                saveState();
+                renderPersonalizedUI();
+                document.getElementById('pactInput').value = '';
+                playStampSlamFoley();
+                showToast('2027 Pact stamped onto your keepsake!');
+            });
+
+            document.querySelectorAll('.js-stamp-btn').forEach(function (btn)
+            {
+                btn.addEventListener('click', function ()
+                {
+                    const label = btn.getAttribute('data-stamp');
+                    const color = btn.getAttribute('data-color');
+                    const existsIdx = appState.activeStamps.findIndex(function (s) { return s.label === label; });
+
+                    if (existsIdx >= 0)
+                    {
+                        appState.activeStamps.splice(existsIdx, 1);
+                    }
+                    else
+                    {
+                        appState.activeStamps.push({ label: label, color: color });
+                        playStampSlamFoley();
+                    }
+                    saveState();
+                    renderStamps();
+                });
+            });
+
+            document.getElementById('replayConfettiBtn').addEventListener('click', burstDaylightConfetti);
+            document.getElementById('downloadPostcardBtn').addEventListener('click', downloadPostcardPng);
+            document.getElementById('downloadStoryBtn').addEventListener('click', downloadStory9x16Png);
+            document.getElementById('copyLinkBtn').addEventListener('click', copyShareLink);
+            document.getElementById('modalCopyBtn').addEventListener('click', copyShareLink);
+
+            /* Personalize Modal */
+            const modal = document.getElementById('personalizeModal');
+
+            function openModal()
+            {
+                document.getElementById('inputFriend').value = appState.friendName;
+                document.getElementById('inputSender').value = appState.senderName;
+                document.getElementById('inputTagline').value = appState.heroTagline;
+                document.getElementById('inputTriviaQ').value = appState.triviaQuestion;
+                document.getElementById('inputTriviaA').value = appState.triviaAnswer;
+                document.getElementById('inputVoucher').value = appState.voucherPrize;
+                document.getElementById('inputLetter').value = appState.letterParagraphs.join('\n\n');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function closeModal()
+            {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            document.getElementById('openPersonalizeBtn').addEventListener('click', openModal);
+            document.getElementById('closePersonalizeBtn').addEventListener('click', closeModal);
+            modal.addEventListener('click', function (e)
+            {
+                if (e.target === modal) closeModal();
+            });
+
+            document.getElementById('personalizeForm').addEventListener('submit', function (e)
+            {
+                e.preventDefault();
+                const f = document.getElementById('inputFriend').value.trim();
+                const s = document.getElementById('inputSender').value.trim();
+                const t = document.getElementById('inputTagline').value.trim();
+                const tq = document.getElementById('inputTriviaQ').value.trim();
+                const ta = document.getElementById('inputTriviaA').value.trim();
+                const vp = document.getElementById('inputVoucher').value.trim();
+                const l = document.getElementById('inputLetter').value.trim();
+
+                if (f) appState.friendName = f;
+                if (s) appState.senderName = s;
+                if (t) appState.heroTagline = t;
+                if (tq) appState.triviaQuestion = tq;
+                if (ta) appState.triviaAnswer = ta;
+                if (vp) appState.voucherPrize = vp;
+                if (l)
+                {
+                    appState.letterParagraphs = l
+                        .split(/\n\s*\n/)
+                        .map(function (p) { return p.trim(); })
+                        .filter(Boolean);
+                }
+
+                saveState();
+                renderPersonalizedUI();
+                closeModal();
+                showToast('Personalized for ' + appState.friendName + '!');
+            });
+
+            document.getElementById('resetModalBtn').addEventListener('click', function ()
+            {
+                appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                saveState();
+                renderPersonalizedUI();
+                openModal();
+                showToast('Restored default sunrise greeting');
+            });
+
+            /* Smooth Anchor Scrolling */
+            document.querySelectorAll('a[href^="#"]').forEach(function (link)
+            {
+                link.addEventListener('click', function (e)
+                {
+                    const targetId = link.getAttribute('href').slice(1);
+                    const targetEl = document.getElementById(targetId);
+                    if (targetEl)
+                    {
+                        e.preventDefault();
+                        stopAutoScroll();
+                        targetEl.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+
+            /* ================================================================
+               13. BOOTSTRAP
+               ================================================================ */
+            window.addEventListener('resize', function ()
+            {
+                if (!scratchRevealed) initScratchFoil();
+            });
+
+            window.addEventListener('load', function ()
+            {
+                loadState();
+                renderPersonalizedUI();
+                updateMiniCountdown();
+                setInterval(updateMiniCountdown, 1000);
+                initScratchFoil();
+
+                smoothScrollY = window.scrollY;
+                requestAnimationFrame(renderLerpFrame);
+
+                if (window.lucide)
+                {
+                    window.lucide.createIcons();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
